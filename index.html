@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Video Editing Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#eef0f4; --surface:#ffffff; --surface2:#e6e9f0; --ink:#161a22; --muted:#5b6373;
+    --line:#d7dce6; --accent:#e4572e; --accent-ink:#ffffff; --teal:#0e7c86; --gold:#b7791f;
+    --violet:#6c4bd8; --green:#1d7a4f;
+    --editor:#171b24; --editor2:#202633; --editor-line:#333c4f; --editor-ink:#e8ecf4; --editor-muted:#93a0b8;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1017; --surface:#161b26; --surface2:#1e2534; --ink:#edf0f7; --muted:#9aa5ba;
+      --line:#2a3247; --accent:#ff6b3d; --teal:#2bb3c0; --gold:#e0a83e; --violet:#9a7fff; --green:#3ecf8e;
+      --editor:#11151f; --editor2:#1a2030; --editor-line:#2c3549;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{line-height:1.25;margin:0}
+  p{margin:0}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  /* ---------- hero / editor mock ---------- */
+  .hero{padding:44px 0 8px}
+  .hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:700;max-width:18ch}
+  .hero h1 .hl{color:var(--accent)}
+  .hero .lede{margin-top:14px;font-size:clamp(16px,2.2vw,19px);color:var(--muted);max-width:62ch}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;min-height:44px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn:hover{filter:brightness(1.05)}
+
+  .editor{margin-top:34px;background:var(--editor);border:1px solid var(--editor-line);border-radius:20px;overflow:hidden;color:var(--editor-ink);
+    box-shadow:0 24px 60px rgba(10,14,24,.28)}
+  .editor-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--editor-line);flex-wrap:wrap}
+  .dots{display:flex;gap:7px}
+  .dots i{width:11px;height:11px;border-radius:50%;display:block}
+  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .editor-bar .proj{font-weight:600;font-size:15px}
+  .editor-bar .tc{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:14px;color:#ffd166}
+  .preview{position:relative;height:210px;background:
+    radial-gradient(120% 160% at 18% 0%, #35507a 0%, transparent 55%),
+    radial-gradient(120% 160% at 85% 100%, #7a3a2e 0%, transparent 55%),
+    linear-gradient(135deg,#1c2a44,#2c1e33 60%,#40241c)}
+  .preview .scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+  .preview .scene b{font-size:clamp(20px,3.6vw,30px);display:block}
+  .preview .scene span{color:#c7d2e8;font-size:14px}
+  .preview .safe{position:absolute;inset:14px;border:1px dashed rgba(255,255,255,.35);border-radius:8px;pointer-events:none}
+  .transport{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--editor-line)}
+  .tbtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--editor-line);background:var(--editor2);color:var(--editor-ink);
+    display:grid;place-items:center;cursor:pointer;font-size:15px}
+  .tbtn.play{background:var(--accent);border-color:var(--accent);color:#fff;width:48px}
+  .transport .hint{color:var(--editor-muted);font-size:13px;margin-left:4px}
+  .timeline{position:relative;padding:14px 16px 18px;overflow:hidden}
+  .ruler{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--editor-muted);
+    padding-left:52px;margin-bottom:8px}
+  .track{display:flex;align-items:center;gap:10px;margin-top:7px}
+  .track .tlabel{width:42px;flex:none;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--editor-muted);text-align:right}
+  .lane{position:relative;flex:1;height:38px;background:var(--editor2);border-radius:8px}
+  .lane.audio{height:30px}
+  .clip{position:absolute;top:4px;bottom:4px;border-radius:6px;padding:0 9px;display:flex;align-items:center;
+    font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+  .clip.c1{background:linear-gradient(90deg,#2f6fd0,#3d8bdb)}
+  .clip.c2{background:linear-gradient(90deg,#6c4bd8,#8a63e8)}
+  .clip.c3{background:linear-gradient(90deg,#0e7c86,#14a3b0)}
+  .clip.c4{background:linear-gradient(90deg,#c2410c,#e4572e)}
+  .clip.wave{background:repeating-linear-gradient(90deg,#1d7a4f 0 3px,#145c3a 3px 7px);color:transparent}
+  .playhead{position:absolute;top:34px;bottom:12px;left:calc(16px + 52px);width:2px;background:#ffd166;z-index:3;pointer-events:none}
+  .playhead::before{content:"";position:absolute;top:-2px;left:-6px;border:7px solid transparent;border-top:9px solid #ffd166}
+  @keyframes sweep{from{left:calc(16px + 52px)}to{left:calc(100% - 18px)}}
+  .playing .playhead{animation:sweep 14s linear infinite}
+  @media (prefers-reduced-motion: reduce){.playing .playhead{animation:none} html{scroll-behavior:auto}}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0 6px}
+  .sec-head{max-width:70ch}
+  .sec-head h2{font-size:clamp(24px,3.8vw,34px);font-weight:700}
+  .sec-head p{color:var(--muted);margin-top:8px}
+
+  /* finder */
+  .finder{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .q{margin-bottom:20px}
+  .q h3{font-size:17px;margin-bottom:10px}
+  .q h3 .n{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:14px;margin-right:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:9px}
+  .opt{padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    font:inherit;font-weight:500;cursor:pointer;min-height:44px}
+  .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .result{margin-top:6px;border-top:1px dashed var(--line);padding-top:20px;display:none}
+  .result.show{display:block}
+  .result .pick{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .badge{flex:none;width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff;
+    font-family:"JetBrains Mono",monospace;font-weight:700;font-size:19px}
+  .result h3{font-size:23px}
+  .result .why{color:var(--muted);max-width:64ch;margin-top:4px}
+  .result .alt{margin-top:12px;font-size:15px}
+  .result .alt b{color:var(--teal)}
+
+  /* filters + cards */
+  .filters{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .fbtn{padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);
+    font:inherit;font-weight:600;cursor:pointer;min-height:42px}
+  .fbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:16px;margin-top:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px}
+  .card[hidden]{display:none}
+  .card-top{display:flex;align-items:center;gap:12px}
+  .card .badge{width:46px;height:46px;border-radius:12px;font-size:16px}
+  .card h3{font-size:19px}
+  .card .maker{color:var(--muted);font-size:13px;line-height:1.4}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+  .tag.free{background:color-mix(in srgb,var(--green) 16%, transparent);color:var(--green)}
+  .tag.paid{background:color-mix(in srgb,var(--gold) 18%, transparent);color:var(--gold)}
+  .card p{color:var(--muted);font-size:15px;flex:1}
+  .card .best{font-size:14.5px;border-top:1px dashed var(--line);padding-top:10px}
+  .card .best b{color:var(--teal)}
+  .meters{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
+  .meter{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:8px}
+  .bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}
+  .week{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .week .wk{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+  .week h3{font-size:18px;margin:6px 0 8px}
+  .week ul{margin:0;padding-left:19px;color:var(--muted);font-size:15px}
+  .week li{margin:4px 0}
+  .week .goal{margin-top:12px;font-size:14px;background:var(--surface2);border-radius:10px;padding:9px 12px}
+
+  /* export tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .panel{margin-top:16px;background:var(--editor);color:var(--editor-ink);border:1px solid var(--editor-line);
+    border-radius:var(--radius);padding:22px}
+  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .spec div{background:var(--editor2);border:1px solid var(--editor-line);border-radius:12px;padding:14px}
+  .spec .k{font-size:12.5px;color:var(--editor-muted);font-weight:600}
+  .spec .v{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:700;margin-top:3px}
+  .panel .note{margin-top:14px;color:var(--editor-muted);font-size:14.5px}
+
+  /* workflow + shortcuts */
+  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:24px}
+  @media (max-width:760px){.cols{grid-template-columns:1fr}}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .box h3{font-size:19px;margin-bottom:14px}
+  .steps{list-style:none;margin:0;padding:0;counter-reset:st}
+  .steps li{counter-increment:st;display:flex;gap:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(st);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);
+    color:#fff;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px;display:grid;place-items:center;margin-top:2px}
+  .steps b{display:block}
+  .steps span{color:var(--muted);font-size:14.5px}
+  .keys{width:100%;border-collapse:collapse;font-size:15px}
+  .keys td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .keys tr:last-child td{border-bottom:0}
+  .keys td:last-child{text-align:right;white-space:nowrap}
+  kbd{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface2);border:1px solid var(--line);
+    border-bottom-width:2.5px;border-radius:6px;padding:2px 8px}
+
+  /* faq */
+  .faq{margin-top:22px;display:grid;gap:12px}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 20px}
+  summary{cursor:pointer;font-weight:600;font-size:16.5px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:20px;flex:none}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);padding:0 0 16px;max-width:72ch}
+
+  footer{margin:64px 0 0;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>কোন <span class="hl">ভিডিও এডিটিং সফটওয়্যার</span> দিয়ে শুরু করবেন?</h1>
+    <p class="lede">মোবাইলের রিলস থেকে শুরু করে প্রফেশনাল ফিল্ম পর্যন্ত — ডিভাইস, বাজেট আর লক্ষ্য অনুযায়ী সঠিক সফটওয়্যার বেছে নিন, তারপর ধাপে ধাপে শিখুন। নিচের টাইমলাইনে প্লে বাটনে চাপ দিয়ে দেখুন এডিটিং আসলে দেখতে কেমন।</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#finder">আমার জন্য কোনটা? →</a>
+      <a class="btn" href="#software">সব সফটওয়্যার দেখুন</a>
+      <a class="btn" href="#roadmap">শেখার রোডম্যাপ</a>
+    </div>
+
+    <div class="editor" id="editorMock" aria-label="ভিডিও এডিটিং টাইমলাইনের নমুনা ছবি">
+      <div class="editor-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="proj">আমার_প্রথম_ভিডিও.prproj</span>
+        <span class="tc" id="timecode">00:00:00:00</span>
+      </div>
+      <div class="preview">
+        <div class="safe"></div>
+        <div class="scene">
+          <div><b>প্রিভিউ স্ক্রিন</b><span>এখানে আপনার ভিডিও দেখা যাবে — টেক্সট, কালার, ইফেক্ট সব লাইভ</span></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="tbtn" id="rewBtn" aria-label="শুরুতে ফিরুন">⏮</button>
+        <button class="tbtn play" id="playBtn" aria-label="প্লে বা পজ করুন">▶</button>
+        <button class="tbtn" id="fwdBtn" aria-label="শেষে যান">⏭</button>
+        <span class="hint">স্পেসবার = প্লে/পজ · এটাই প্রতিটি এডিটরের প্রাণ</span>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+        <div class="playhead" id="playhead"></div>
+        <div class="track"><span class="tlabel">V2</span><div class="lane">
+          <div class="clip c2" style="left:18%;width:26%">টাইটেল / টেক্সট</div>
+          <div class="clip c4" style="left:62%;width:22%">সাবস্ক্রাইব অ্যানিমেশন</div>
+        </div></div>
+        <div class="track"><span class="tlabel">V1</span><div class="lane">
+          <div class="clip c1" style="left:0;width:34%">ইন্ট্রো শট.mp4</div>
+          <div class="clip c3" style="left:35%;width:38%">মূল ভিডিও.mp4</div>
+          <div class="clip c1" style="left:74%;width:26%">আউট্রো.mp4</div>
+        </div></div>
+        <div class="track"><span class="tlabel">A1</span><div class="lane audio">
+          <div class="clip wave" style="left:0;width:100%">ভয়েস</div>
+        </div></div>
+        <div class="track"><span class="tlabel">A2</span><div class="lane audio">
+          <div class="clip wave" style="left:6%;width:88%;opacity:.55">মিউজিক</div>
+        </div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FINDER -->
+  <section id="finder">
+    <div class="sec-head">
+      <h2>৩টি প্রশ্নে আপনার সফটওয়্যার</h2>
+      <p>প্রতিটি প্রশ্নে একটি করে উত্তর বেছে নিন — শেষে আপনার জন্য সবচেয়ে মানানসই সফটওয়্যারটি সাজেস্ট করা হবে।</p>
+    </div>
+    <div class="finder">
+      <div class="q" data-q="device">
+        <h3><span class="n">01</span>কোন ডিভাইসে এডিট করবেন?</h3>
+        <div class="opts">
+          <button class="opt" data-v="mobile" aria-pressed="false">📱 মোবাইল</button>
+          <button class="opt" data-v="pc" aria-pressed="false">🖥️ Windows PC / ল্যাপটপ</button>
+          <button class="opt" data-v="mac" aria-pressed="false">🍎 Mac</button>
+        </div>
+      </div>
+      <div class="q" data-q="budget">
+        <h3><span class="n">02</span>বাজেট কেমন?</h3>
+        <div class="opts">
+          <button class="opt" data-v="free" aria-pressed="false">সম্পূর্ণ ফ্রি</button>
+          <button class="opt" data-v="once" aria-pressed="false">একবার কিনলেই হবে</button>
+          <button class="opt" data-v="sub" aria-pressed="false">মাসিক সাবস্ক্রিপশন চলবে</button>
+        </div>
+      </div>
+      <div class="q" data-q="goal">
+        <h3><span class="n">03</span>কী ধরনের ভিডিও বানাবেন?</h3>
+        <div class="opts">
+          <button class="opt" data-v="reels" aria-pressed="false">রিলস / শর্টস / TikTok</button>
+          <button class="opt" data-v="youtube" aria-pressed="false">YouTube ভিডিও / ভ্লগ</button>
+          <button class="opt" data-v="pro" aria-pressed="false">প্রফেশনাল কাজ / ক্লায়েন্ট</button>
+        </div>
+      </div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- SOFTWARE -->
+  <section id="software">
+    <div class="sec-head">
+      <h2>জনপ্রিয় সফটওয়্যারগুলো এক নজরে</h2>
+      <p>ফিল্টার দিয়ে নিজের প্রয়োজন অনুযায়ী ছোট করে নিন। “শেখা সহজ” আর “শক্তি” বার দেখে বুঝুন কোনটা কতটা গভীর।</p>
+    </div>
+    <div class="filters" id="filters">
+      <button class="fbtn" data-f="all" aria-pressed="true">সবগুলো</button>
+      <button class="fbtn" data-f="free" aria-pressed="false">ফ্রি</button>
+      <button class="fbtn" data-f="mobile" aria-pressed="false">মোবাইল</button>
+      <button class="fbtn" data-f="pc" aria-pressed="false">PC / Mac</button>
+      <button class="fbtn" data-f="beginner" aria-pressed="false">নতুনদের জন্য</button>
+      <button class="fbtn" data-f="pro" aria-pressed="false">প্রফেশনাল</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <div class="sec-head">
+      <h2>৪ সপ্তাহে শেখার রোডম্যাপ</h2>
+      <p>যে সফটওয়্যারই বেছে নিন, শেখার ধাপগুলো প্রায় একই। প্রতিদিন ৩০–৪৫ মিনিট প্র্যাকটিসই যথেষ্ট — টিউটোরিয়াল দেখার চেয়ে নিজে কাটাছেঁড়া করাই আসল শেখা।</p>
+    </div>
+    <div class="road">
+      <article class="week">
+        <span class="wk">সপ্তাহ ১</span>
+        <h3>টাইমলাইনের বেসিক</h3>
+        <ul>
+          <li>ভিডিও ইমপোর্ট ও টাইমলাইনে সাজানো</li>
+          <li>কাট, ট্রিম, স্প্লিট — অপ্রয়োজনীয় অংশ বাদ</li>
+          <li>ক্লিপের ক্রম বদলে গল্প সাজানো</li>
+        </ul>
+        <p class="goal">🎯 লক্ষ্য: ১ মিনিটের একটি পরিষ্কার কাট ভিডিও</p>
+      </article>
+      <article class="week">
+        <span class="wk">সপ্তাহ ২</span>
+        <h3>সাউন্ড ও টেক্সট</h3>
+        <ul>
+          <li>ভয়েসের ভলিউম ঠিক করা, নয়েজ কমানো</li>
+          <li>ব্যাকগ্রাউন্ড মিউজিক বসানো ও ডাকিং</li>
+          <li>টাইটেল, সাবটাইটেল ও ক্যাপশন</li>
+        </ul>
+        <p class="goal">🎯 লক্ষ্য: ক্যাপশনসহ একটি রিল বা শর্ট</p>
+      </article>
+      <article class="week">
+        <span class="wk">সপ্তাহ ৩</span>
+        <h3>কালার ও ট্রানজিশন</h3>
+        <ul>
+          <li>ব্রাইটনেস, কনট্রাস্ট, স্যাচুরেশন ঠিক করা</li>
+          <li>সহজ কালার গ্রেডিং / LUT ব্যবহার</li>
+          <li>জুম, প্যান ও মসৃণ ট্রানজিশন</li>
+        </ul>
+        <p class="goal">🎯 লক্ষ্য: আগের ভিডিওটাই সুন্দর কালারে রি-এডিট</p>
+      </article>
+      <article class="week">
+        <span class="wk">সপ্তাহ ৪</span>
+        <h3>এক্সপোর্ট ও প্রকাশ</h3>
+        <ul>
+          <li>প্ল্যাটফর্ম অনুযায়ী সাইজ ও রেজোলিউশন</li>
+          <li>থাম্বনেইল তৈরি</li>
+          <li>আপলোড করে দর্শকের প্রতিক্রিয়া দেখা</li>
+        </ul>
+        <p class="goal">🎯 লক্ষ্য: প্রথম ভিডিও পাবলিশ করা 🚀</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- EXPORT -->
+  <section id="export">
+    <div class="sec-head">
+      <h2>এক্সপোর্ট সেটিংস চিটশিট</h2>
+      <p>ভুল সেটিংসে এক্সপোর্ট করলে ভিডিও ঝাপসা দেখায় বা কেটে যায়। প্ল্যাটফর্ম বেছে নিন, সেটিংস হুবহু বসিয়ে দিন।</p>
+    </div>
+    <div class="tabs" id="exportTabs">
+      <button class="fbtn" data-t="youtube" aria-pressed="true">YouTube</button>
+      <button class="fbtn" data-t="shorts" aria-pressed="false">Reels / Shorts / TikTok</button>
+      <button class="fbtn" data-t="facebook" aria-pressed="false">Facebook</button>
+    </div>
+    <div class="panel" id="exportPanel" aria-live="polite"></div>
+  </section>
+
+  <!-- WORKFLOW + SHORTCUTS -->
+  <section id="workflow">
+    <div class="sec-head">
+      <h2>প্রতিটি ভিডিওর ওয়ার্কফ্লো</h2>
+      <p>ভালো এডিটররা এলোমেলোভাবে কাটেন না — এই ক্রমটা মেনে চললে কাজ দ্রুত হয়, ভুলও কম হয়।</p>
+    </div>
+    <div class="cols">
+      <div class="box">
+        <h3>ধাপে ধাপে এডিট</h3>
+        <ol class="steps">
+          <li><div><b>ফুটেজ গুছিয়ে নিন</b><span>সব ক্লিপ এক ফোল্ডারে রাখুন, ভালো টেকগুলো আলাদা করুন।</span></div></li>
+          <li><div><b>রাফ কাট</b><span>শুধু গল্পের ক্রমে ক্লিপ সাজান — ইফেক্ট পরে।</span></div></li>
+          <li><div><b>ফাইন কাট</b><span>পজ, “উম্”, ভুল অংশ কেটে ছন্দ ঠিক করুন।</span></div></li>
+          <li><div><b>সাউন্ড</b><span>ভয়েস পরিষ্কার করুন, মিউজিক ভয়েসের নিচে রাখুন।</span></div></li>
+          <li><div><b>টেক্সট ও গ্রাফিক্স</b><span>টাইটেল, ক্যাপশন, লোগো — কম কিন্তু পরিষ্কার।</span></div></li>
+          <li><div><b>কালার</b><span>সব ক্লিপের রঙ একরকম করুন, তারপর গ্রেড।</span></div></li>
+          <li><div><b>এক্সপোর্ট ও যাচাই</b><span>এক্সপোর্টের পর পুরো ভিডিও একবার দেখে নিন।</span></div></li>
+        </ol>
+      </div>
+      <div class="box">
+        <h3>কাজের শর্টকাট</h3>
+        <table class="keys">
+          <tr><td>প্লে / পজ</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>ক্লিপ কাটা (স্প্লিট)</td><td><kbd>C</kbd> / <kbd>Ctrl+K</kbd></td></tr>
+          <tr><td>আনডু</td><td><kbd>Ctrl+Z</kbd></td></tr>
+          <tr><td>জুম ইন / আউট (টাইমলাইন)</td><td><kbd>+</kbd> <kbd>−</kbd></td></tr>
+          <tr><td>শুরুতে / শেষে যাওয়া</td><td><kbd>Home</kbd> <kbd>End</kbd></td></tr>
+          <tr><td>এক ফ্রেম এগোনো / পেছানো</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+          <tr><td>সেভ</td><td><kbd>Ctrl+S</kbd></td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:14px;margin-top:14px">Mac-এ <kbd>Ctrl</kbd>-এর জায়গায় <kbd>⌘ Cmd</kbd> ব্যবহার করুন। সফটওয়্যারভেদে দু-একটা শর্টকাট আলাদা হতে পারে।</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head"><h2>সাধারণ প্রশ্ন</h2></div>
+    <div class="faq">
+      <details>
+        <summary>একদম নতুন — কোনটা দিয়ে শুরু করব?</summary>
+        <p>মোবাইলে হলে CapCut, PC-তে হলে CapCut ডেস্কটপ বা Filmora দিয়ে শুরু করুন। ইন্টারফেস সহজ বলে কাটাছেঁড়ার মূল ধারণাটা দ্রুত ধরা যায়। পরে দরকার হলে DaVinci Resolve-এর মতো শক্তিশালী সফটওয়্যারে যাওয়া সহজ হবে, কারণ টাইমলাইনের ধারণা সব জায়গায় একই।</p>
+      </details>
+      <details>
+        <summary>ফ্রি সফটওয়্যারে কি প্রফেশনাল কাজ হয়?</summary>
+        <p>হ্যাঁ। DaVinci Resolve-এর ফ্রি সংস্করণ দিয়েই অনেকে ক্লায়েন্টের কাজ করেন — বিশেষ করে কালার গ্রেডিংয়ে এটি সেরাদের একটি। CapCut-ও ফ্রিতে অনেক কিছু দেয়, তবে কিছু ইফেক্ট ও ফিচার পেইড।</p>
+      </details>
+      <details>
+        <summary>আমার PC দুর্বল — কোনটা চলবে?</summary>
+        <p>হালকা সফটওয়্যার হিসেবে CapCut ডেস্কটপ, Filmora বা Kdenlive ভালো চলবে। ভারী 4K ফুটেজে আটকে গেলে প্রক্সি (কম রেজোলিউশনের কপি) ব্যবহার করুন — প্রায় সব সফটওয়্যারেই এই সুবিধা আছে, এক্সপোর্টের সময় আসল কোয়ালিটিই পাবেন।</p>
+      </details>
+      <details>
+        <summary>Premiere Pro আর DaVinci Resolve-এর মধ্যে কোনটা ভালো?</summary>
+        <p>দুটোই প্রফেশনাল মানের। Premiere Pro-এর সুবিধা Adobe-র অন্য সফটওয়্যারের (After Effects, Photoshop) সঙ্গে মসৃণ সংযোগ আর প্রচুর প্লাগইন। DaVinci Resolve এগিয়ে কালার গ্রেডিংয়ে, আর এর ফ্রি সংস্করণই যথেষ্ট শক্তিশালী। বাজেট কম হলে Resolve, Adobe ইকোসিস্টেমে থাকলে Premiere।</p>
+      </details>
+      <details>
+        <summary>ভিডিও ঝাপসা আপলোড হয় কেন?</summary>
+        <p>সাধারণত এক্সপোর্টের রেজোলিউশন বা বিটরেট কম থাকলে। উপরের চিটশিট অনুযায়ী 1080p বা তার বেশি রেজোলিউশনে, পর্যাপ্ত বিটরেটে এক্সপোর্ট করুন। প্ল্যাটফর্ম নিজেও কিছুটা কমপ্রেস করে, তাই মূল ফাইল যত পরিষ্কার, ফল তত ভালো।</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="padding:0">
+      <span>🎬 Video Editing Software — শুরু করার গাইড</span>
+      <span>সেরা সফটওয়্যার সেটাই, যেটা দিয়ে আপনি নিয়মিত ভিডিও শেষ করেন।</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* ---------- timeline play / pause ---------- */
+(function(){
+  var editor=document.getElementById('editorMock'), playBtn=document.getElementById('playBtn'),
+      tc=document.getElementById('timecode'), playing=false, startAt=0, elapsed=0, raf=null;
+  var DUR=14000;
+  function fmt(ms){
+    var f=Math.floor(ms/1000*24), s=Math.floor(ms/1000), m=Math.floor(s/60);
+    function p(n){return (n<10?'0':'')+n;}
+    return '00:'+p(m)+':'+p(s%60)+':'+p(f%24);
+  }
+  function tick(now){
+    if(!playing) return;
+    elapsed=(now-startAt)%DUR;
+    tc.textContent=fmt(elapsed);
+    raf=requestAnimationFrame(tick);
+  }
+  function setPlaying(on){
+    playing=on;
+    editor.classList.toggle('playing',on);
+    playBtn.textContent=on?'⏸':'▶';
+    if(on){ startAt=performance.now()-elapsed; raf=requestAnimationFrame(tick); }
+    else if(raf) cancelAnimationFrame(raf);
+  }
+  playBtn.addEventListener('click',function(){ setPlaying(!playing); });
+  document.getElementById('rewBtn').addEventListener('click',function(){
+    elapsed=0; tc.textContent=fmt(0);
+    editor.classList.remove('playing'); void editor.offsetWidth;
+    if(playing){ editor.classList.add('playing'); startAt=performance.now(); }
+  });
+  document.getElementById('fwdBtn').addEventListener('click',function(){
+    elapsed=DUR-40; tc.textContent=fmt(elapsed);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space' && !/BUTTON|A|INPUT|SUMMARY/.test(document.activeElement.tagName)){
+      e.preventDefault(); setPlaying(!playing);
+    }
+  });
+})();
+
+/* ---------- software data + cards ---------- */
+var SOFTWARE=[
+ {name:'CapCut',maker:'ByteDance',badge:'Cc',color:'#111827',price:'free',priceLabel:'ফ্রি (কিছু ফিচার পেইড)',
+  tags:['mobile','pc','beginner'],platform:'Android · iOS · Windows · Mac · ওয়েব',
+  desc:'রিলস ও শর্টসের জন্য সবচেয়ে জনপ্রিয়। অটো ক্যাপশন, ট্রেন্ডিং টেমপ্লেট আর ইফেক্টে ভরপুর — মোবাইলেই প্রফেশনাল লুক।',
+  best:'রিলস, শর্টস, TikTok ও দ্রুত সোশ্যাল ভিডিও',easy:95,power:65},
+ {name:'DaVinci Resolve',maker:'Blackmagic Design',badge:'DR',color:'#7c2d12',price:'free',priceLabel:'ফ্রি (Studio পেইড)',
+  tags:['pc','pro'],platform:'Windows · Mac · Linux',
+  desc:'হলিউড-মানের কালার গ্রেডিংয়ের জন্য বিখ্যাত। এডিট, কালার, অডিও, VFX — সব এক সফটওয়্যারে, ফ্রি সংস্করণই অসাধারণ শক্তিশালী।',
+  best:'প্রফেশনাল কাজ ও সিনেমাটিক কালার',easy:55,power:98},
+ {name:'Premiere Pro',maker:'Adobe',badge:'Pr',color:'#3b2a8f',price:'paid',priceLabel:'সাবস্ক্রিপশন',
+  tags:['pc','pro'],platform:'Windows · Mac',
+  desc:'ইন্ডাস্ট্রির স্ট্যান্ডার্ড। After Effects ও Photoshop-এর সঙ্গে মসৃণ সংযোগ, অসংখ্য প্লাগইন ও টিউটোরিয়াল।',
+  best:'ক্লায়েন্টের কাজ ও Adobe ওয়ার্কফ্লো',easy:60,power:95},
+ {name:'Final Cut Pro',maker:'Apple',badge:'Fc',color:'#374151',price:'paid',priceLabel:'একবার কিনুন',
+  tags:['pc','pro'],platform:'শুধু Mac',
+  desc:'Mac-এর জন্য তৈরি বলে অবিশ্বাস্য দ্রুত ও মসৃণ। ম্যাগনেটিক টাইমলাইন শিখলে এডিটের গতি অনেক বেড়ে যায়।',
+  best:'Mac ব্যবহারকারী ও দ্রুত ডেলিভারি',easy:70,power:90},
+ {name:'Filmora',maker:'Wondershare',badge:'Fi',color:'#0e7c86',price:'paid',priceLabel:'সাবস্ক্রিপশন / একবার',
+  tags:['pc','mobile','beginner'],platform:'Windows · Mac · Android · iOS',
+  desc:'নতুনদের জন্য বন্ধুসুলভ ইন্টারফেস, তৈরি টাইটেল ও ইফেক্টের বড় লাইব্রেরি। YouTube ভিডিওর জন্য খুবই জনপ্রিয়।',
+  best:'নতুন YouTuber ও ভ্লগার',easy:90,power:70},
+ {name:'VN Video Editor',maker:'Ubiquiti Labs',badge:'VN',color:'#1d7a4f',price:'free',priceLabel:'ফ্রি',
+  tags:['mobile','beginner'],platform:'Android · iOS · Mac',
+  desc:'ওয়াটারমার্ক ছাড়া ফ্রি মোবাইল এডিটর। মাল্টি-ট্র্যাক টাইমলাইন ও কিফ্রেম অ্যানিমেশন মোবাইলেই পাওয়া যায়।',
+  best:'ওয়াটারমার্ক ছাড়া মোবাইল এডিট',easy:85,power:60},
+ {name:'iMovie',maker:'Apple',badge:'iM',color:'#6c4bd8',price:'free',priceLabel:'ফ্রি',
+  tags:['mobile','pc','beginner'],platform:'iPhone · iPad · Mac',
+  desc:'Apple ডিভাইসে আগে থেকেই থাকে। সহজ ইন্টারফেসে পারিবারিক ভিডিও, ট্রাভেল ফিল্ম ও ছোট প্রজেক্টের জন্য যথেষ্ট।',
+  best:'Apple ব্যবহারকারীর প্রথম এডিট',easy:92,power:45},
+ {name:'Kdenlive',maker:'ওপেন সোর্স',badge:'Kd',color:'#b7791f',price:'free',priceLabel:'সম্পূর্ণ ফ্রি',
+  tags:['pc','beginner'],platform:'Windows · Mac · Linux',
+  desc:'সম্পূর্ণ ফ্রি ও ওপেন সোর্স, তবু মাল্টি-ট্র্যাক এডিট, ইফেক্ট ও কালার টুলে সমৃদ্ধ। দুর্বল PC-তেও ভালো চলে।',
+  best:'বাজেট ছাড়াই PC-তে সিরিয়াস এডিট',easy:65,power:75}
+];
+
+var grid=document.getElementById('grid');
+SOFTWARE.forEach(function(s){
+  var card=document.createElement('article');
+  card.className='card';
+  card.dataset.tags=s.tags.join(' ')+' '+s.price;
+  card.innerHTML=
+    '<div class="card-top"><span class="badge" style="background:'+s.color+'">'+s.badge+'</span>'+
+    '<div><h3>'+s.name+'</h3><p class="maker">'+s.maker+'</p></div></div>'+
+    '<div class="tags"><span class="tag '+(s.price==='free'?'free':'paid')+'">'+s.priceLabel+'</span>'+
+    '<span class="tag">'+s.platform+'</span></div>'+
+    '<p>'+s.desc+'</p>'+
+    '<div class="meters">'+
+      '<div class="meter"><span>শেখা সহজ</span><span class="bar"><i style="width:'+s.easy+'%"></i></span></div>'+
+      '<div class="meter"><span>শক্তি</span><span class="bar"><i style="width:'+s.power+'%"></i></span></div>'+
+    '</div>'+
+    '<p class="best">সেরা: <b>'+s.best+'</b></p>';
+  grid.appendChild(card);
+});
+
+document.getElementById('filters').addEventListener('click',function(e){
+  var btn=e.target.closest('.fbtn'); if(!btn) return;
+  this.querySelectorAll('.fbtn').forEach(function(b){ b.setAttribute('aria-pressed', b===btn ? 'true':'false'); });
+  var f=btn.dataset.f;
+  grid.querySelectorAll('.card').forEach(function(c){
+    c.hidden = f!=='all' && c.dataset.tags.split(' ').indexOf(f)===-1;
+  });
+});
+
+/* ---------- finder quiz ---------- */
+var answers={};
+var RECS={
+  'mobile-free-reels':['CapCut','রিলসের জন্য মোবাইলে CapCut-ই সেরা শুরু — অটো ক্যাপশন আর ট্রেন্ডিং টেমপ্লেট ফ্রিতেই পাবেন।','VN Video Editor (ওয়াটারমার্ক ছাড়া)'],
+  'mobile-free-youtube':['CapCut','মোবাইলে YouTube ভিডিওর জন্য CapCut যথেষ্ট শক্তিশালী — লম্বা ভিডিও, ক্যাপশন, থাম্বনেইল সবই হয়।','VN Video Editor'],
+  'mobile-free-pro':['CapCut','মোবাইলে প্রফেশনাল মানের কাজের সবচেয়ে কাছাকাছি CapCut-ই পৌঁছায়। পরে PC-তে গেলে DaVinci Resolve শিখুন।','VN Video Editor'],
+  'pc-free-reels':['CapCut Desktop','PC-তে রিলস বানালে CapCut ডেস্কটপ দ্রুত ও সহজ — মোবাইলের প্রজেক্টও সিঙ্ক হয়।','DaVinci Resolve (ফ্রি)'],
+  'pc-free-youtube':['DaVinci Resolve','ফ্রিতে YouTube-এর জন্য Resolve অসাধারণ — এডিট থেকে কালার পর্যন্ত সব এক জায়গায়, ভবিষ্যতে প্রফেশনাল কাজেও লাগবে।','CapCut Desktop (সহজ শুরু)'],
+  'pc-free-pro':['DaVinci Resolve','প্রফেশনাল কাজের জন্য ফ্রি Resolve-ই সেরা পছন্দ — ইন্ডাস্ট্রিতে ব্যবহৃত কালার টুল ফ্রিতেই পাচ্ছেন।','Kdenlive'],
+  'mac-free-reels':['CapCut','Mac-এ রিলসের জন্য CapCut দ্রুত ও সহজ, টেমপ্লেটও প্রচুর।','iMovie (আগে থেকেই ইনস্টল করা)'],
+  'mac-free-youtube':['DaVinci Resolve','Mac-এ ফ্রিতে Resolve দারুণ চলে, YouTube থেকে প্রফেশনাল — সব ধরনের কাজেই মানানসই।','iMovie (সহজ শুরু)'],
+  'mac-free-pro':['DaVinci Resolve','প্রফেশনাল কাজে ফ্রি Resolve-এর কালার গ্রেডিংয়ের ধারেকাছে কিছু নেই।','—']
+};
+function recommend(){
+  var d=answers.device,b=answers.budget,g=answers.goal;
+  if(!d||!b||!g) return null;
+  if(b==='sub' && g==='pro' && d!=='mobile')
+    return ['Premiere Pro','সাবস্ক্রিপশনে রাজি থাকলে ক্লায়েন্টের কাজে Premiere Pro ইন্ডাস্ট্রি স্ট্যান্ডার্ড — After Effects-এর সঙ্গে মিলে সবচেয়ে পূর্ণাঙ্গ ওয়ার্কফ্লো।','DaVinci Resolve Studio'];
+  if(b==='sub' && d!=='mobile')
+    return ['Premiere Pro','সাবস্ক্রিপশন চললে Premiere Pro শিখলে ভবিষ্যতে প্রফেশনাল কাজের দরজাও খুলে যায়।','Filmora (সহজ বিকল্প)'];
+  if(b==='once' && d==='mac')
+    return ['Final Cut Pro','Mac-এ একবার কিনলেই আজীবন — গতি ও মসৃণতায় Final Cut Pro-এর জুড়ি নেই।','DaVinci Resolve Studio'];
+  if(b==='once' && d==='pc')
+    return ['Filmora','একবারের কেনায় Filmora সহজ ও সম্পূর্ণ প্যাকেজ — নতুন থেকে মাঝারি স্তরের সব কাজ হয়।','DaVinci Resolve Studio'];
+  if(b!=='free' && d==='mobile')
+    return ['CapCut (Premium)','মোবাইলে CapCut-এর প্রিমিয়ামে সব ইফেক্ট ও ক্লাউড সুবিধা খুলে যায় — রিলসের জন্য সেরা।','VN Video Editor (ফ্রি)'];
+  return RECS[d+'-free-'+g];
+}
+var COLORS={'CapCut':'#111827','CapCut Desktop':'#111827','CapCut (Premium)':'#111827','DaVinci Resolve':'#7c2d12',
+  'Premiere Pro':'#3b2a8f','Final Cut Pro':'#374151','Filmora':'#0e7c86'};
+document.querySelectorAll('.q').forEach(function(q){
+  q.addEventListener('click',function(e){
+    var btn=e.target.closest('.opt'); if(!btn) return;
+    q.querySelectorAll('.opt').forEach(function(o){ o.setAttribute('aria-pressed', o===btn?'true':'false'); });
+    answers[q.dataset.q]=btn.dataset.v;
+    var rec=recommend(), box=document.getElementById('result');
+    if(!rec) return;
+    var initials=rec[0].split(' ').map(function(w){return w[0];}).slice(0,2).join('');
+    box.innerHTML='<div class="pick"><span class="badge" style="background:'+(COLORS[rec[0]]||'#374151')+'">'+initials+'</span>'+
+      '<div><h3>আপনার জন্য: '+rec[0]+'</h3><p class="why">'+rec[1]+'</p>'+
+      (rec[2]&&rec[2]!=='—' ? '<p class="alt">বিকল্প: <b>'+rec[2]+'</b></p>' : '')+
+      '</div></div>';
+    box.classList.add('show');
+  });
+});
+
+/* ---------- export presets ---------- */
+var PRESETS={
+  youtube:{title:'YouTube (আড়াআড়ি 16:9)',specs:[['রেজোলিউশন','1920 × 1080'],['ফ্রেম রেট','25 / 30 fps'],['ফরম্যাট','MP4 (H.264)'],['বিটরেট','12–16 Mbps']],
+    note:'4K-তে শুট করলে 3840 × 2160-তে এক্সপোর্ট করুন (35–45 Mbps) — YouTube তখন ভালো কোয়ালিটির কোডেক দেয়, 1080p-তেও ছবি পরিষ্কার দেখায়।'},
+  shorts:{title:'Reels / Shorts / TikTok (খাড়া 9:16)',specs:[['রেজোলিউশন','1080 × 1920'],['ফ্রেম রেট','30 fps'],['ফরম্যাট','MP4 (H.264)'],['বিটরেট','10–12 Mbps']],
+    note:'টেক্সট ও মুখ মাঝখানে রাখুন — উপরে-নিচে প্ল্যাটফর্মের বাটন ও ক্যাপশন জায়গা নেয়। ক্যাপশন ভিডিওতেই বসিয়ে দিন, বেশিরভাগ দর্শক সাউন্ড ছাড়া দেখেন।'},
+  facebook:{title:'Facebook (16:9 বা 1:1)',specs:[['রেজোলিউশন','1920 × 1080'],['ফ্রেম রেট','30 fps'],['ফরম্যাট','MP4 (H.264)'],['বিটরেট','8–12 Mbps']],
+    note:'ফিডে বেশি জায়গা পেতে 1:1 (1080 × 1080) বা 4:5 (1080 × 1350) সাইজ ভালো কাজ করে। প্রথম ৩ সেকেন্ডেই মূল আকর্ষণ দেখান।'}
+};
+function renderPreset(key){
+  var p=PRESETS[key];
+  document.getElementById('exportPanel').innerHTML=
+    '<h3 style="margin-bottom:14px">'+p.title+'</h3><div class="spec">'+
+    p.specs.map(function(s){return '<div><p class="k">'+s[0]+'</p><p class="v">'+s[1]+'</p></div>';}).join('')+
+    '</div><p class="note">💡 '+p.note+'</p>';
+}
+renderPreset('youtube');
+document.getElementById('exportTabs').addEventListener('click',function(e){
+  var btn=e.target.closest('.fbtn'); if(!btn) return;
+  this.querySelectorAll('.fbtn').forEach(function(b){ b.setAttribute('aria-pressed', b===btn?'true':'false'); });
+  renderPreset(btn.dataset.t);
+});
+</script>
+</body>
+</html>
