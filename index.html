@@ -110,16 +110,21 @@
   .gal button[aria-pressed="true"]{border-color:var(--accent)}
   .gal button:hover{border-color:var(--panel3)}
   .gal button[aria-pressed="true"]:hover{border-color:var(--accent)}
+  #anToggle[aria-pressed="true"]{background:linear-gradient(90deg,#c8102e,#7f0d12);border-color:transparent;color:#fff;font-weight:700}
+  .seqbox{background:#0d1330;border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+    font-size:13.5px;line-height:1.65;color:#dbe2ff;margin:0 0 14px}
   input[type="color"]{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;
     background:#0d1330;padding:4px;cursor:pointer}
 
   /* ---------- preview ---------- */
   .stage{position:relative;background:radial-gradient(90% 90% at 50% 40%,#1a2560 0%,#0a0f24 75%);
     display:grid;place-items:center;padding:20px;min-width:0;min-height:0;overflow:hidden}
-  .screen{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:0}
-  .screen canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;background:#000;
+  .screen{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:0;min-width:0;
+    grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+  .screen canvas{max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;min-height:0;
+    justify-self:center;align-self:center;display:block;background:#000;
     border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-  .status{position:absolute;left:50%;transform:translateX(-50%);top:12px;max-width:min(520px,calc(100% - 28px));
+  .status{position:absolute;left:50%;transform:translateX(-50%);top:64px;max-width:min(520px,calc(100% - 28px));
     background:rgba(10,14,36,.88);border:1px solid var(--line);border-radius:10px;padding:6px 12px;
     font-size:12.5px;line-height:1.5;color:#dbe2ff;pointer-events:none;text-align:center;
     transition:opacity .6s;z-index:5}
@@ -184,6 +189,33 @@
   .playhead{position:absolute;top:2px;bottom:4px;width:2px;background:#f43f5e;z-index:6;pointer-events:none}
   .playhead::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #f43f5e}
 
+  /* direct editing */
+  .screen canvas{touch-action:none}
+  .edit-hint{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:4;pointer-events:none;
+    text-align:center;white-space:normal;
+    background:rgba(10,14,36,.85);border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;font-size:12px;color:#c7d2fe;max-width:calc(100% - 24px)}
+  #propPanel [hidden]{display:none!important}
+  #propPanel{background:#0d1330;border:1px solid var(--accent);border-radius:16px;padding:15px}
+  .prop-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .prop-head h3{margin:0;font-size:16.5px;flex:1;min-width:0}
+  .prop-close{width:34px;height:34px;flex:none;border-radius:9px;border:1px solid var(--line);
+    background:#0d1330;color:var(--ink);font-size:16px;min-height:34px}
+  #propPanel .field{margin-bottom:11px}
+  #propPanel .widebtn{margin-bottom:8px;padding:10px 12px;min-height:42px}
+  #inlineEdit{position:absolute;z-index:30;min-width:190px;max-width:calc(100% - 20px);
+    padding:10px 13px;border:2px solid var(--accent);border-radius:10px;background:#0d1330;
+    color:#fff;font-weight:700;font-size:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  #inlineEdit[hidden]{display:none}
+  .clip{cursor:grab}
+  .clip:active{cursor:grabbing}
+  .clip.selected{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 2px var(--red) inset}
+  .clip .handle{z-index:5}
+  @media (max-width:860px){
+    .edit-hint{font-size:11px;top:58px;width:calc(100% - 16px)}
+    .tl-labels{grid-template-rows:20px 30px 44px 30px}
+    .tl-inner{grid-template-rows:20px 30px 44px 30px}
+  }
   @media (max-width:860px){
     .app{grid-template-rows:52px minmax(0,1fr) 178px}
     .proj{width:110px;font-size:14px}
@@ -232,6 +264,9 @@
       <button data-pane="paneAudio" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
         Audio</button>
+      <button data-pane="paneAudioNews" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        Audio News</button>
       <button data-pane="paneImage" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>
         Image</button>
@@ -267,10 +302,10 @@
 
         <span class="label">ভিডিওর সাইজ</span>
         <div class="seg" id="nvAspect" role="group" aria-label="ভিডিওর সাইজ">
-          <button data-aspect="16:9" aria-pressed="true">16:9<span>YouTube</span></button>
-          <button data-aspect="9:16" aria-pressed="false">9:16<span>Reels</span></button>
-          <button data-aspect="1:1" aria-pressed="false">1:1<span>স্কয়ার</span></button>
-          <button data-aspect="4:5" aria-pressed="false">4:5<span>ফিড</span></button>
+          <button data-aspect="16:9" aria-pressed="true">16:9<span>1920×1080 HD</span></button>
+          <button data-aspect="9:16" aria-pressed="false">9:16<span>1080×1920 Reels</span></button>
+          <button data-aspect="1:1" aria-pressed="false">1:1<span>1080×1080 FB</span></button>
+          <button data-aspect="4:5" aria-pressed="false">4:5<span>1080×1350 FB</span></button>
         </div>
         <span class="label">ফ্রেমে ভিডিও বসানো</span>
         <div class="seg" id="nvFit" role="group" aria-label="ফ্রেমে ভিডিও বসানো" style="grid-template-columns:repeat(3,1fr)">
@@ -331,6 +366,7 @@
           <button data-template="breaking" aria-pressed="true">🔴 ব্রেকিং নিউজ</button>
           <button data-template="regular" aria-pressed="false">সাধারণ সংবাদ</button>
           <button data-template="live" aria-pressed="false">লাইভ সম্প্রচার</button>
+          <button data-template="audionews" aria-pressed="false">🎙 অডিও সংবাদ</button>
         </div>
         <span class="label">চ্যানেলের নাম</span>
         <label class="field">
@@ -398,6 +434,70 @@
         </div>
       </section>
 
+      <!-- AUDIO NEWS -->
+      <section class="pane" id="paneAudioNews">
+        <h2>🎙 অডিও সংবাদ</h2>
+        <p class="sub">প্রথম আলোর মতো অডিও সংবাদ: পুরো নিউজের ভয়েস অডিও চলবে, মাঝখানে টাইটেল ও ছবি থাকবে, নিচে স্ক্রলিং টিকার যাবে, আর শেষে ভিডিও দেখা যাবে।</p>
+        <button class="widebtn" id="anToggle" aria-pressed="false">🎙 অডিও সংবাদ মোড চালু করুন</button>
+        <p class="seqbox" id="anSeqInfo">ধাপ: ১) পুরো নিউজের অডিও দিন ২) নিউজের ছবি ও টাইটেল দিন ৩) শেষের ভিডিও দিন ৪) উপরে Publish · ডাউনলোড চাপুন।</p>
+
+        <span class="label" style="margin-top:0">১) পুরো নিউজের অডিও (ভয়েস)</span>
+        <label class="drop" id="anAudioDrop">
+          <input type="file" id="anAudioFile" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+          <b>🎙 ভয়েস অডিও বেছে নিন</b>
+          <small>MP3, WAV বা M4A — পুরো সংবাদের অডিওটাই ভিডিওর দৈর্ঘ্য হবে</small>
+          <span class="fileinfo" id="anAudioInfo"></span>
+        </label>
+        <button class="smallbtn" id="anAudioRemove" hidden style="margin-top:9px">অডিও সরিয়ে ফেলুন</button>
+
+        <span class="label">২) নিউজের ছবি ও টাইটেল (মাঝখানে)</span>
+        <label class="widebtn">
+          <input type="file" id="anImageFile" accept="image/*" hidden>
+          <span id="anImageLabel">🖼 নিউজের ছবি যোগ করুন</span>
+        </label>
+        <button class="widebtn" id="anImageRemove" hidden>ছবি সরিয়ে ফেলুন</button>
+        <label class="field">নিউজের টাইটেল
+          <textarea id="anTitle" rows="3" maxlength="140">কুয়াশায় ঢাকা সকাল, শীতে জবুথবু জনজীবন</textarea>
+        </label>
+        <label class="field">পুরো নিউজের লেখা — নিচে স্ক্রল হবে
+          <textarea id="anScrollText" rows="3" maxlength="600" placeholder="সংবাদের পুরো লেখাটা এখানে লিখলে ভিডিওর নিচে স্ক্রল হয়ে যাবে…"></textarea>
+        </label>
+        <div class="grid2">
+          <label class="field">চ্যানেলের নাম
+            <input type="text" id="anChannel" value="আমার সংবাদ" maxlength="40">
+          </label>
+          <label class="field">চ্যানেলের লোগো
+            <label class="widebtn" style="margin:6px 0 0">
+              <input type="file" id="anLogoFile" accept="image/*" hidden>
+              <span>লোগো যোগ করুন</span>
+            </label>
+          </label>
+        </div>
+
+        <span class="label">৩) শেষে ভিডিও</span>
+        <label class="widebtn">
+          <input type="file" id="anEndVideoFile" accept="video/*" hidden>
+          <span id="anEndVideoLabel">🎬 শেষের ভিডিও যোগ করুন</span>
+        </label>
+        <button class="widebtn" id="anEndToggle" aria-pressed="true">🎬 শেষে ভিডিও চালু আছে — বন্ধ করতে চাপ দিন</button>
+        <label class="field">শেষে ভিডিও কত সেকেন্ড <span class="mono" id="anEndDurVal">8 সেকেন্ড</span>
+          <input type="range" id="anEndDur" min="2" max="60" step="1" value="8">
+        </label>
+        <label class="field">শেষের ভিডিওর নিজের সাউন্ড <span class="mono" id="anEndVolVal">15%</span>
+          <input type="range" id="anEndVol" min="0" max="100" step="5" value="15">
+        </label>
+        <p class="note">ভয়েস অডিও পুরো সময় শোনা যাবে। শেষের অংশে টাইটেল-ছবির বদলে এই ভিডিওটি চলবে, টিকার স্ক্রল হতে থাকবে।</p>
+
+        <span class="label">৪) HD সাইজ — Facebook / YouTube</span>
+        <div class="seg" id="anSizes" role="group" aria-label="HD সাইজ" style="grid-template-columns:1fr 1fr">
+          <button data-size="1920x1080" aria-pressed="true">1920×1080<span>HD · YouTube / Facebook</span></button>
+          <button data-size="1080x1920" aria-pressed="false">1080×1920<span>Reels / Shorts</span></button>
+          <button data-size="1080x1080" aria-pressed="false">1080×1080<span>Facebook স্কয়ার</span></button>
+          <button data-size="1080x1350" aria-pressed="false">1080×1350<span>Facebook 4:5 ফিড</span></button>
+        </div>
+        <p class="note">ডাউনলোড হবে HD MP4-এ (ভয়েস অডিওসহ)। যে ব্রাউজারে MP4 তৈরি করা যায় না, সেখানে WebM হবে এবং তা স্পষ্ট লিখে দেওয়া হবে। ওয়েভফর্ম, ব্যাকগ্রাউন্ড আর ওভারলে আগের প্যানেলগুলো থেকেই বদলাতে পারবেন।</p>
+      </section>
+
       <!-- IMAGE -->
       <section class="pane" id="paneImage">
         <h2>Image</h2>
@@ -441,20 +541,58 @@
         <button class="widebtn" id="nvOverlayOff">ওভারলে বন্ধ করুন</button>
         <p class="note">খাড়া (9:16) সাইজে আড়াআড়ি ভিডিও বসালে পাশে ব্লার ব্যাকগ্রাউন্ড আসবে — Video প্যানেল থেকে বদলাতে পারবেন।</p>
       </section>
+
+      <!-- PROPERTIES (direct editing) -->
+      <section class="pane" id="propPanel" aria-label="এলিমেন্ট এডিট">
+        <div class="prop-head">
+          <h3 id="propTitle">এডিট</h3>
+          <button class="prop-close" id="propClose" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <label class="field" id="propTextWrap"><span id="propTextLabel">লেখা</span>
+          <textarea id="propText" rows="2" maxlength="600"></textarea>
+        </label>
+        <label class="field" id="propText2Wrap" hidden><span id="propText2Label">দ্বিতীয় লেখা</span>
+          <textarea id="propText2" rows="2" maxlength="600"></textarea>
+        </label>
+        <div class="grid2" id="propColors">
+          <label class="field" id="propColorWrap"><span id="propColorLabel">রঙ</span>
+            <input type="color" id="propColor" value="#d92323">
+          </label>
+          <label class="field" id="propColor2Wrap"><span id="propColor2Label">লেখার রঙ</span>
+            <input type="color" id="propColor2" value="#ffffff">
+          </label>
+        </div>
+        <label class="field"><span id="propSizeLabel">সাইজ</span> <span class="mono" id="propSizeVal">100%</span>
+          <input type="range" id="propSize" min="40" max="220" step="5" value="100">
+        </label>
+        <label class="widebtn" id="propReplaceWrap" hidden>
+          <input type="file" id="propFile" hidden>
+          <span id="propReplaceLabel">বদলে দিন</span>
+        </label>
+        <div class="btnrow">
+          <button class="smallbtn" id="propShowToggle">লুকান</button>
+          <button class="smallbtn" id="propReset">আগের জায়গায় ফেরান</button>
+          <button class="smallbtn" id="propDelete">মুছে ফেলুন</button>
+        </div>
+        <p class="note">টেনে সরাতে পারবেন, নির্বাচিত বাক্সের নিচের-ডান কোণা টেনে বড়-ছোট করতে পারবেন।</p>
+      </section>
     </aside>
 
     <!-- preview -->
     <section class="stage" id="stage">
       <div class="screen">
-        <canvas id="nvCanvas" width="1280" height="720" aria-label="ভিডিও প্রিভিউ"></canvas>
+        <canvas id="nvCanvas" width="1920" height="1080" aria-label="ভিডিও প্রিভিউ"></canvas>
         <video id="nvVideo" playsinline preload="metadata" hidden></video>
         <video id="thumbVideo" playsinline preload="auto" muted hidden></video>
+        <audio id="nvVoice" preload="metadata" hidden></audio>
       </div>
       <div class="progress" id="nvProgress" hidden>
         <div class="track"><i id="nvProgressBar"></i></div>
         <span id="nvProgressText">এক্সপোর্ট হচ্ছে…</span>
       </div>
-      <p class="status" id="nvStatus" aria-live="polite">Video প্যানেল থেকে আপনার নিউজ ভিডিও আপলোড করুন। শিরোনাম আর টিকার এখনই লিখে প্রিভিউ দেখতে পারবেন।</p>
+      <div class="edit-hint" id="editHint">✏️ প্রিভিউতে যেকোনো লেখা, ছবি বা লোগোতে ক্লিক করে এডিট করুন — টেনে সরান, কোণা টেনে বড়-ছোট করুন, ডাবল-ক্লিকে সরাসরি লিখুন</div>
+      <input id="inlineEdit" hidden aria-label="সরাসরি লেখা এডিট">
+      <p class="status" id="nvStatus" aria-live="polite">অডিও সংবাদ বানাতে Audio News প্যানেল খুলুন — ভয়েস অডিও, ছবি, টাইটেল দিন, শেষে ভিডিও বসান। সাধারণ নিউজ ভিডিওর জন্য Video প্যানেল থেকে আপলোড করুন।</p>
     </section>
   </div>
 
@@ -479,16 +617,18 @@
       <div class="tl-scroll" id="tlScroll">
         <div class="tl-inner" id="tlInner">
           <div class="ruler" id="tlRuler"></div>
-          <div class="lane"><div class="clip text" id="tlTextClip"><span id="tlTextLabel">শিরোনাম</span></div></div>
-          <div class="lane"><div class="clip video" id="tlVideoClip">
+          <div class="lane"><div class="clip text" id="tlTextClip" title="ক্লিক করে এডিট করুন, টেনে সরান, ধার টেনে কাটুন"><span id="tlTextLabel">শিরোনাম</span><span class="handle l" id="handleTL" aria-hidden="true"></span><span class="handle r" id="handleTR" aria-hidden="true"></span></div></div>
+          <div class="lane"><div class="clip video" id="tlVideoClip" title="ক্লিক করে এডিট করুন, টেনে সরান, ধার টেনে কাটুন">
             <span class="strip" id="tlStrip"></span>
             <span class="vlabel" id="tlVideoLabel">ভিডিও আপলোড করুন</span>
             <span class="handle l" id="handleL" aria-hidden="true"></span>
             <span class="handle r" id="handleR" aria-hidden="true"></span>
           </div></div>
-          <div class="lane"><div class="clip audio" id="tlAudioClip">
+          <div class="lane"><div class="clip audio" id="tlAudioClip" title="ক্লিক করে এডিট করুন, টেনে সরান, ধার টেনে কাটুন">
             <canvas id="tlWave" width="600" height="26"></canvas>
             <span class="alabel" id="tlAudioLabel">অডিও</span>
+            <span class="handle l" id="handleAL" aria-hidden="true"></span>
+            <span class="handle r" id="handleAR" aria-hidden="true"></span>
           </div></div>
           <div class="playhead" id="tlPlayhead"></div>
         </div>
@@ -523,6 +663,14 @@
   var bgMode='stock', dreamyIndex=4;
   var vizOn=true, vizType='bars', vizPalette='rainbow', vizColorOverride=null;
   var overlayFx=null; /* {kind:'snow'|'rain'|'glow', side, color, name} */
+  var voice=$('nvVoice');
+  var audioNewsOn=false, hasVoice=false, voiceName='', newsImg=null;
+  var voicePeaks=null, voiceToken=0, endVideoOn=true, exportHadAudio=false;
+  /* direct editing state */
+  var elState={}, elBounds={}, selectedEl=null, hoverEl=null;
+  ['badge','location','headline','channel','ticker','title','image','waveform','scroll','video','audio']
+  .forEach(function(id){ elState[id]={dx:0,dy:0,scale:1,color:null,color2:null,hidden:false}; });
+  function setBounds(id,x,y,w,h,label){ elBounds[id]={x:x,y:y,w:w,h:h,label:label}; }
   var THEMES={
     red:{main:'#d92323',dark:'#8f1212',soft:'#ffd9d9'},
     blue:{main:'#0b4ea2',dark:'#06315f',soft:'#cfe4ff'},
@@ -531,7 +679,7 @@
     purple:{main:'#6c2bd9',dark:'#43157f',soft:'#e4d4ff'}
   };
   var theme=THEMES.red;
-  var ASPECTS={'16:9':[1280,720],'9:16':[720,1280],'1:1':[1080,1080],'4:5':[864,1080]};
+  var ASPECTS={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080],'4:5':[1080,1350]};
   var STOCKS=[
     {name:'নিউজ স্টুডিও',css:'linear-gradient(135deg,#1c2a44,#40241c)',cols:['#1c2a44','#2c1e33','#40241c']},
     {name:'সূর্যোদয়',css:'linear-gradient(180deg,#f59e0b,#dc2626 70%,#450a0a)',cols:['#fbbf24','#f97316','#7f1d1d']},
@@ -655,7 +803,9 @@
   }
 
   /* ----- panels / tabs / stock ----- */
+  var currentPane='paneVideo';
   function openPane(id){
+    if(id!=='propPanel') currentPane=id;
     document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('active',p.id===id); });
     $('rail').querySelectorAll('button').forEach(function(b){
       b.setAttribute('aria-pressed', b.dataset.pane===id?'true':'false');
@@ -817,7 +967,7 @@
   var analyser=null, freqData=null;
   function vizLevels(now,count){
     var levels=[], i;
-    if(analyser && hasVideo && !video.paused){
+    if(analyser && isPlayingNow()){
       analyser.getByteFrequencyData(freqData);
       for(i=0;i<count;i++){
         var idx=Math.floor(Math.pow(i/count,1.35)*freqData.length*0.72);
@@ -825,7 +975,7 @@
       }
       return levels;
     }
-    var playing=hasVideo?!video.paused:demoPlaying;
+    var playing=isPlayingNow();
     var amp=playing?1:0.35;
     var t=now/1000;
     for(i=0;i<count;i++){
@@ -915,8 +1065,22 @@
   }
   function drawVisualizer(W,H,now){
     if(!vizOn) return;
-    var size=Number($('nvVizSize').value)/100;
-    drawVizInto(ctx,W,H,vizType,vizPalette,vizColorOverride,vizLevels(now,56),now,size,$('nvVizPos').value);
+    var e=elState.waveform;
+    var size=Number($('nvVizSize').value)/100*e.scale;
+    var pos=$('nvVizPos').value;
+    var effPos=pos==='auto'?((vizType==='ring'||vizType==='disc')?'center':'bottom'):pos;
+    if(vizType==='bars'||vizType==='wave'){
+      var bandH=H*0.20*size;
+      var cy=effPos==='top'?H*0.20:effPos==='center'?H*0.5:H*0.58;
+      setBounds('waveform',W*0.07+e.dx*W,cy-bandH/2+e.dy*H,W*0.86,bandH,'ওয়েভফর্ম');
+    }else{
+      var R=Math.min(W,H)*0.20*size;
+      var cyy=effPos==='top'?H*0.24:effPos==='bottom'?H*0.56:H*0.44;
+      setBounds('waveform',W/2-R*1.3+e.dx*W,cyy-R*1.3+e.dy*H,R*2.6,R*2.6,'ওয়েভফর্ম');
+    }
+    ctx.save(); ctx.translate(e.dx*W,e.dy*H);
+    drawVizInto(ctx,W,H,vizType,vizPalette,vizColorOverride,vizLevels(now,56),now,size,pos);
+    ctx.restore();
   }
   function slantBox(x,y,w,h,slant,fill){
     ctx.beginPath();
@@ -935,67 +1099,78 @@
     for(var cx=x-offset;cx<x+w;cx+=uw) ctx.fillText(unit,cx,y);
     ctx.restore(); ctx.textBaseline='alphabetic';
   }
-  function drawOverlays(W,H,u,now){
+  function drawOverlays(W,H,u,now,inEndSegment){
     var speed=(Number($('nvTickerSpeed').value)||90)*u;
-    var rowH=Math.round(54*u);
+    var rowH=Math.round(54*u*elState.ticker.scale);
     var tickerH=show.ticker?rowH*2:0;
     /* top-left LIVE badge + location tab */
     if(show.badge){
+      var eb=elState.badge, bx0=eb.dx*W, by0=26*u+eb.dy*H;
       var badge=$('nvBadge').value.trim()||'LIVE';
       var loc=$('nvSub').value.trim();
-      ctx.font='700 '+Math.round(30*u)+'px "Hind Siliguri",sans-serif';
-      var bw=Math.max(118*u,ctx.measureText(badge).width+52*u);
-      slantBox(0,26*u,bw,46*u,14*u,'#d92323');
-      ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(badge,bw/2,26*u+25*u);
-      if(loc){
-        ctx.font='600 '+Math.round(27*u)+'px "Hind Siliguri",sans-serif';
-        var lw=Math.max(104*u,ctx.measureText(loc).width+44*u);
-        slantBox(0,72*u,lw,42*u,12*u,'rgba(8,10,14,.94)');
-        ctx.fillStyle='#fff';
-        ctx.fillText(loc,lw/2,72*u+23*u);
+      ctx.font='700 '+Math.round(30*u*eb.scale)+'px "Hind Siliguri",sans-serif';
+      var bw=Math.max(118*u*eb.scale,ctx.measureText(badge).width+52*u*eb.scale);
+      var bh=46*u*eb.scale;
+      slantBox(bx0,by0,bw,bh,14*u*eb.scale,eb.color||'#d92323');
+      ctx.fillStyle=eb.color2||'#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(badge,bx0+bw/2,by0+bh/2+2*u);
+      setBounds('badge',bx0,by0,bw,bh,'LIVE ব্যাজ');
+      if(loc && !elState.location.hidden){
+        var el2=elState.location;
+        var lx0=bx0+el2.dx*W, ly0=by0+bh+el2.dy*H;
+        ctx.font='600 '+Math.round(27*u*el2.scale)+'px "Hind Siliguri",sans-serif';
+        var lw=Math.max(104*u*el2.scale,ctx.measureText(loc).width+44*u*el2.scale);
+        var lh2=42*u*el2.scale;
+        slantBox(lx0,ly0,lw,lh2,12*u*el2.scale,el2.color||'rgba(8,10,14,.94)');
+        ctx.fillStyle=el2.color2||'#fff';
+        ctx.fillText(loc,lx0+lw/2,ly0+lh2/2+2*u);
+        setBounds('location',lx0,ly0,lw,lh2,'স্থান');
       }
       ctx.textAlign='left'; ctx.textBaseline='alphabetic';
     }
     /* headline bar + channel logo bottom-right */
     var stackTop=H-tickerH;
     var logoReserve=show.channel?Math.round(272*u):0;
-    if(show.lower){
+    if(show.lower && (!audioNewsOn || inEndSegment)){
       var head=$('nvHeadline').value.trim();
       if(head){
-        var headSize=Number($('nvHeadSize').value)*u;
-        var barX=0, barW=W-logoReserve, pad=30*u;
+        var eh=elState.headline;
+        var headSize=Number($('nvHeadSize').value)*u*eh.scale;
+        var barX=eh.dx*W, barW=W-logoReserve, pad=30*u;
         ctx.font='700 '+Math.round(headSize)+'px "Hind Siliguri",sans-serif';
         var lines=wrapText(head,barW-pad*1.6,2);
         var lineH=headSize*1.3;
         var barH=Math.round(lines.length*lineH+30*u);
-        var barY=stackTop-barH-Math.round(12*u);
+        var barY=stackTop-barH-Math.round(12*u)+eh.dy*H;
+        setBounds('headline',barX,barY,barW,barH,'শিরোনাম');
         var p=1;
-        var playingNow=hasVideo?!video.paused:demoPlaying;
+        var playingNow=isPlayingNow();
         if(playingNow || exporting){
           var t0=Number($('nvTrimStart').value)||0;
           p=Math.max(0,Math.min(1,(currentT()-t0)/0.55));
         }
         ctx.save(); ctx.globalAlpha=p; ctx.translate((1-p)*-46*u,0);
-        ctx.fillStyle='rgba(8,10,14,.92)';
+        ctx.fillStyle=eh.color?hexA(eh.color,0.94):'rgba(8,10,14,.92)';
         ctx.fillRect(barX,barY,barW,barH);
         ctx.fillStyle=theme.main;
         ctx.fillRect(barX,barY,10*u,barH);
-        ctx.fillStyle='#ffffff';
+        ctx.fillStyle=eh.color2||'#ffffff';
         ctx.font='700 '+Math.round(headSize)+'px "Hind Siliguri",sans-serif';
         var ly=barY+15*u+headSize;
         lines.forEach(function(ln){ ctx.fillText(ln,barX+pad,ly); ly+=lineH; });
         ctx.restore();
       }
     }
-    if(show.channel){
-      var logoBottom=stackTop-Math.round(10*u);
+    if(show.channel && (!audioNewsOn || inEndSegment)){
+      var ec=elState.channel;
+      var logoBottom=stackTop-Math.round(10*u)+ec.dy*H;
       if(logoImg){
-        var lh=84*u, lw2=Math.min(250*u,logoImg.naturalWidth*(lh/logoImg.naturalHeight));
+        var lh=84*u*ec.scale, lw2=Math.min(250*u*ec.scale,logoImg.naturalWidth*(lh/logoImg.naturalHeight));
         ctx.save();
         ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=10*u;
-        ctx.drawImage(logoImg,W-18*u-lw2,logoBottom-lh,lw2,lh);
+        ctx.drawImage(logoImg,W-18*u-lw2+ec.dx*W,logoBottom-lh,lw2,lh);
         ctx.restore();
+        setBounds('channel',W-18*u-lw2+ec.dx*W,logoBottom-lh,lw2,lh,'চ্যানেলের লোগো');
       } else {
         var ch=$('nvChannel').value.trim();
         if(ch){
@@ -1003,34 +1178,39 @@
           var first=words[0], rest=words.slice(1).join(' ');
           ctx.textAlign='right';
           /* orange play-mark */
-          var markX=W-18*u-238*u, markY=logoBottom-64*u;
-          ctx.fillStyle='#f97316';
+          var markX=W-18*u-238*u*ec.scale+ec.dx*W, markY=logoBottom-64*u*ec.scale;
+          ctx.save(); ctx.translate(markX,markY); ctx.scale(ec.scale,ec.scale); ctx.translate(-markX,-markY);
+          ctx.fillStyle=ec.color2||'#f97316';
           ctx.beginPath();
           ctx.moveTo(markX,markY); ctx.lineTo(markX+30*u,markY+17*u);
           ctx.lineTo(markX+12*u,markY+34*u); ctx.lineTo(markX+30*u,markY+52*u);
           ctx.lineTo(markX,markY+68*u); ctx.closePath(); ctx.fill();
-          ctx.font='700 '+Math.round(38*u)+'px "Hind Siliguri",sans-serif';
-          ctx.fillStyle='#ffffff';
+          ctx.font='700 '+Math.round(38*u*ec.scale)+'px "Hind Siliguri",sans-serif';
+          ctx.fillStyle=ec.color||'#ffffff';
           ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=8*u;
-          ctx.fillText(first,W-18*u,logoBottom-30*u);
+          ctx.fillText(first,W-18*u+ec.dx*W,logoBottom-30*u*ec.scale);
           if(rest){
-            ctx.font='700 '+Math.round(30*u)+'px "Hind Siliguri",sans-serif';
-            ctx.fillStyle='#fb923c';
-            ctx.fillText(rest,W-18*u,logoBottom-2*u);
+            ctx.font='700 '+Math.round(30*u*ec.scale)+'px "Hind Siliguri",sans-serif';
+            ctx.fillStyle=ec.color2||'#fb923c';
+            ctx.fillText(rest,W-18*u+ec.dx*W,logoBottom-2*u);
           }
-          ctx.shadowBlur=0; ctx.textAlign='left';
+          ctx.shadowBlur=0; ctx.textAlign='left'; ctx.restore();
+          setBounds('channel',W-272*u*ec.scale+ec.dx*W,logoBottom-76*u*ec.scale,254*u*ec.scale,76*u*ec.scale,'চ্যানেলের নাম/লোগো');
         }
       }
     }
     /* ticker rows */
     if(show.ticker){
-      var whiteY=H-rowH*2, blackY=H-rowH;
+      var et=elState.ticker;
+      var whiteY=H-rowH*2+et.dy*H, blackY=whiteY+rowH;
+      setBounds('ticker',et.dx*W,whiteY,W,rowH*2,'স্ক্রলিং টিকার');
+      ctx.save(); ctx.translate(et.dx*W,0);
       /* white row: red JUST IN + scrolling black text */
-      ctx.fillStyle='#f8fafc'; ctx.fillRect(0,whiteY,W,rowH);
+      ctx.fillStyle=et.color2||'#f8fafc'; ctx.fillRect(0,whiteY,W,rowH);
       var label=$('nvTickerLabel').value.trim()||'JUST IN';
       ctx.font='700 '+Math.round(31*u)+'px "Hind Siliguri",sans-serif';
       var labelW=ctx.measureText(label).width+44*u;
-      ctx.fillStyle=theme.main; ctx.fillRect(0,whiteY,labelW,rowH);
+      ctx.fillStyle=et.color||theme.main; ctx.fillRect(0,whiteY,labelW,rowH);
       ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.textAlign='center';
       ctx.fillText(label,labelW/2,whiteY+rowH/2+2*u);
       ctx.textAlign='left';
@@ -1054,19 +1234,302 @@
           '500 '+Math.round(29*u)+'px "Hind Siliguri",sans-serif','');
       }
       ctx.textBaseline='alphabetic';
+      ctx.restore();
     }
   }
-  function duration(){ return hasVideo && isFinite(video.duration) ? video.duration : DEMO_DUR; }
-  function currentT(){ return hasVideo ? video.currentTime : demoTime; }
+  function masterIsVoice(){
+    return audioNewsOn && hasVoice && isFinite(voice.duration) && voice.duration>0;
+  }
+  function isPlayingNow(){
+    if(masterIsVoice()) return !voice.paused;
+    if(audioNewsOn) return demoPlaying;
+    if(hasVideo) return !video.paused;
+    return demoPlaying;
+  }
+  function duration(){
+    if(masterIsVoice()) return voice.duration;
+    if(audioNewsOn) return DEMO_DUR;
+    return hasVideo && isFinite(video.duration) ? video.duration : DEMO_DUR;
+  }
+  function currentT(){
+    if(masterIsVoice()) return voice.currentTime;
+    if(audioNewsOn) return demoTime;
+    return hasVideo ? video.currentTime : demoTime;
+  }
   function setCurrentT(v){
     v=Math.max(0,Math.min(duration(),v));
-    if(hasVideo) video.currentTime=v; else demoTime=v;
+    if(masterIsVoice()) voice.currentTime=v;
+    else if(audioNewsOn) demoTime=v;
+    else if(hasVideo) video.currentTime=v;
+    else demoTime=v;
+  }
+  function endVideoStart(){
+    if(!audioNewsOn || !endVideoOn || !hasVideo) return Infinity;
+    var r=trimRange();
+    var ed=Math.min(Number($('anEndDur').value)||0, Math.max(0,(r[1]-r[0])*0.85));
+    if(ed<0.5) return Infinity;
+    return r[1]-ed;
+  }
+  function syncEndVideo(t){
+    if(!audioNewsOn || !hasVideo) return;
+    var ev=endVideoStart(), r=trimRange();
+    var inZone=isFinite(ev) && t>=ev-0.5 && t<r[1]+0.05;
+    if(inZone){
+      var target=Math.max(0,t-ev);
+      if(isFinite(video.duration) && video.duration>0) target=target%video.duration;
+      if(!video.seeking && Math.abs(video.currentTime-target)>0.45){
+        try{ video.currentTime=target; }catch(e){}
+      }
+      if(isPlayingNow() && video.paused){
+        var pr=video.play(); if(pr && pr.catch) pr.catch(function(){});
+      } else if(!isPlayingNow() && !video.paused) video.pause();
+    } else if(!video.paused) video.pause();
+  }
+  function drawVideoFrame(W,H,u){
+    var evd=elState.video;
+    if(evd.dx||evd.dy||evd.scale!==1){
+      ctx.save();
+      ctx.translate(W/2+evd.dx*W,H/2+evd.dy*H);
+      ctx.scale(evd.scale,evd.scale);
+      ctx.translate(-W/2,-H/2);
+      drawVideoFrameInner(W,H,u);
+      ctx.restore();
+      return;
+    }
+    drawVideoFrameInner(W,H,u);
+  }
+  function drawVideoFrameInner(W,H,u){
+    var filter='brightness('+$('nvBright').value+'%) contrast('+$('nvContrast').value+
+               '%) saturate('+$('nvSaturate').value+'%)';
+    var vw=video.videoWidth,vh=video.videoHeight;
+    if(fitMode==='fill'){ drawVideoCover(W,H,filter); return; }
+    if(fitMode==='bg') drawBackground(W,H,u,performance.now(),false);
+    else drawVideoCover(W,H,'blur('+Math.round(Number($('nvBlur').value)*u)+'px) brightness(55%) saturate(120%)');
+    var scale=Math.min(W/vw,H/vh), w=vw*scale,h=vh*scale;
+    ctx.save(); ctx.filter=filter;
+    ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=fitMode==='bg'?26*u:0;
+    ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h); ctx.restore();
+  }
+  function drawMic(W,H,u,cx,cy,sc){
+    ctx.save();
+    ctx.translate(cx,cy); ctx.scale(sc,sc);
+    ctx.fillStyle='rgba(10,10,14,.20)';
+    /* capsule */
+    rr(-70*u,-250*u,140*u,300*u,70*u); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.06)';
+    rr(-70*u,-250*u,52*u,300*u,26*u); ctx.fill();
+    /* grille lines */
+    ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=5*u;
+    for(var i=0;i<6;i++){
+      ctx.beginPath(); ctx.moveTo(-58*u,(-205+i*36)*u); ctx.lineTo(58*u,(-205+i*36)*u); ctx.stroke();
+    }
+    /* cradle arc + stem */
+    ctx.strokeStyle='rgba(10,10,14,.22)'; ctx.lineWidth=26*u; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(0,-60*u,118*u,Math.PI*0.08,Math.PI*0.92); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,58*u); ctx.lineTo(0,190*u); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-95*u,205*u); ctx.lineTo(95*u,205*u); ctx.stroke();
+    ctx.restore();
+  }
+  function drawAudioNewsFrame(W,H,u,now){
+    var rowH=Math.round(54*u);
+    var tickerH=show.ticker?rowH*2:0;
+    var scrollText=$('anScrollText').value.trim();
+    var stripH=scrollText?Math.round(50*u):0;
+    var availH=H-tickerH-stripH;
+    /* background */
+    if(bgMode==='dreamy'){ drawDreamy(ctx,W,H,dreamyIndex,now); }
+    else{
+      var g=ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,'#101014'); g.addColorStop(0.45,'#3a3a40');
+      g.addColorStop(0.78,'#b9bcc2'); g.addColorStop(1,'#e8eaee');
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      drawMic(W,H,u,W*0.52,availH*0.46,Math.min(W,H)/760);
+      var vg=ctx.createRadialGradient(W/2,availH/2,Math.min(W,H)*0.3,W/2,availH/2,Math.max(W,H)*0.72);
+      vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.30)');
+      ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+    }
+    /* entrance progress */
+    var r=trimRange(), t=currentT();
+    var p=(isPlayingNow()||exporting)?Math.max(0,Math.min(1,(t-r[0])/0.6)):1;
+    var landscape=W/H>=1.25;
+    var imgSize,imgX,imgY,boxX,boxY,boxW,boxH;
+    if(landscape){
+      imgSize=Math.min(availH*0.66,W*0.335);
+      imgX=W*0.065; imgY=(availH-imgSize)/2;
+      boxX=imgX+imgSize+W*0.055; boxW=W-boxX-W*0.055;
+      boxH=availH*0.44; boxY=availH*0.235;
+    }else{
+      imgSize=Math.min(W*0.74,availH*0.42);
+      imgX=(W-imgSize)/2; imgY=availH*0.065;
+      boxX=W*0.07; boxW=W*0.86;
+      boxY=imgY+imgSize+availH*0.05; boxH=availH*0.25;
+    }
+    ctx.save(); ctx.globalAlpha=p;
+    /* --- news image in red double frame --- */
+    var ei=elState.image;
+    var isz=imgSize*ei.scale;
+    var ix=imgX+(imgSize-isz)/2+ei.dx*W, iy=imgY+(imgSize-isz)/2+ei.dy*H;
+    if(!ei.hidden) setBounds('image',ix-20*u,iy-20*u,isz+40*u,isz+40*u,'নিউজের ছবি');
+    if(!ei.hidden){
+    ctx.save(); ctx.translate((1-p)*-40*u,0);
+    ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=24*u; ctx.shadowOffsetY=10*u;
+    ctx.fillStyle='#5c0a10';
+    ctx.fillRect(ix-20*u,iy-20*u,isz+40*u,isz+40*u);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    var fg=ctx.createLinearGradient(ix,iy,ix+isz,iy+isz);
+    fg.addColorStop(0,'#e8262d'); fg.addColorStop(0.5,'#a30f18'); fg.addColorStop(1,'#6d0a10');
+    ctx.fillStyle=fg;
+    ctx.fillRect(ix-11*u,iy-11*u,isz+22*u,isz+22*u);
+    ctx.fillStyle='#f8fafc';
+    ctx.fillRect(ix-3*u,iy-3*u,isz+6*u,isz+6*u);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ix,iy,isz,isz); ctx.clip();
+    if(newsImg){
+      var segEnd=Math.min(endVideoStart(),r[1]);
+      var prog=segEnd>r[0]?Math.max(0,Math.min(1,(t-r[0])/(segEnd-r[0]))):0;
+      var zoom=1.02+0.07*prog;
+      var iw=newsImg.naturalWidth, ih=newsImg.naturalHeight;
+      var sc=Math.max(isz/iw,isz/ih)*zoom;
+      ctx.drawImage(newsImg,ix+(isz-iw*sc)/2,iy+(isz-ih*sc)/2,iw*sc,ih*sc);
+    }else{
+      var pg=ctx.createLinearGradient(ix,iy,ix,iy+isz);
+      pg.addColorStop(0,'#334155'); pg.addColorStop(1,'#0f172a');
+      ctx.fillStyle=pg; ctx.fillRect(ix,iy,isz,isz);
+      ctx.fillStyle='rgba(255,255,255,.92)'; ctx.textAlign='center';
+      ctx.font='700 '+Math.round(34*u)+'px "Hind Siliguri",sans-serif';
+      ctx.fillText('🖼 নিউজের ছবি',ix+isz/2,iy+isz/2-8*u);
+      ctx.font='500 '+Math.round(25*u)+'px "Hind Siliguri",sans-serif';
+      ctx.fillStyle='rgba(255,255,255,.75)';
+      ctx.fillText('Audio News প্যানেল থেকে ছবি যোগ করুন',ix+isz/2,iy+isz/2+34*u);
+      ctx.textAlign='left';
+    }
+    ctx.restore(); ctx.restore();
+    }
+    /* --- red headline box --- */
+    var etl=elState.title;
+    boxX+=etl.dx*W; boxY+=etl.dy*H; boxW*=etl.scale; boxH*=etl.scale;
+    if(!etl.hidden) setBounds('title',boxX-17*u,boxY-52*u,boxW+17*u,boxH+52*u,'টাইটেল');
+    if(!etl.hidden){
+    ctx.save(); ctx.translate((1-p)*46*u,0);
+    /* small white square + orange bar (reference frame) */
+    ctx.fillStyle='#f1f5f9';
+    ctx.fillRect(boxX+44*u,boxY-52*u,34*u,34*u);
+    ctx.fillStyle='#f59e0b';
+    ctx.fillRect(boxX-17*u,boxY+6*u,10*u,boxH-12*u);
+    var bg2=ctx.createLinearGradient(boxX,boxY,boxX+boxW,boxY+boxH);
+    bg2.addColorStop(0,etl.color||'#d92323'); bg2.addColorStop(0.55,etl.color||'#b30f1a'); bg2.addColorStop(1,'#6d0a10');
+    ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=20*u; ctx.shadowOffsetY=8*u;
+    ctx.beginPath();
+    var rad=30*u;
+    ctx.moveTo(boxX,boxY); ctx.lineTo(boxX+boxW-rad,boxY);
+    ctx.quadraticCurveTo(boxX+boxW,boxY,boxX+boxW,boxY+rad);
+    ctx.lineTo(boxX+boxW,boxY+boxH); ctx.lineTo(boxX,boxY+boxH);
+    ctx.closePath(); ctx.fillStyle=bg2; ctx.fill();
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    var title=($('anTitle').value||$('nvHeadline').value).trim()||'নিউজের টাইটেল লিখুন';
+    var tSize=Number($('nvHeadSize').value)*u*(landscape?1.22:1.05)*etl.scale;
+    var lines=[];
+    for(var attempt=0;attempt<8;attempt++){
+      ctx.font='700 '+Math.round(tSize)+'px "Hind Siliguri",sans-serif';
+      lines=wrapText(title,boxW-64*u,4);
+      if(lines.length*tSize*1.32<=boxH-36*u || tSize<24*u) break;
+      tSize*=0.88;
+    }
+    ctx.fillStyle=etl.color2||'#ffffff';
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=6*u;
+    var ly=boxY+(boxH-lines.length*tSize*1.32)/2+tSize;
+    lines.forEach(function(ln){ ctx.fillText(ln,boxX+34*u,ly); ly+=tSize*1.32; });
+    ctx.shadowBlur=0;
+    /* --- hanging waveform under the box, synced to the voice --- */
+    if(vizOn){
+      var ew=elState.waveform;
+      var waveTop=boxY+boxH+16*u+ew.dy*H;
+      var waveH=Math.max(34*u,Math.min(availH*0.17,(availH-waveTop-8*u)))*ew.scale;
+      setBounds('waveform',boxX+ew.dx*W,waveTop,boxW,waveH+6*u,'ওয়েভফর্ম');
+      var levels=vizLevels(now,64);
+      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=Math.max(1.5,2*u);
+      ctx.setLineDash([2*u,7*u]);
+      ctx.beginPath(); ctx.moveTo(boxX+6*u,waveTop); ctx.lineTo(boxX+boxW-6*u,waveTop); ctx.stroke();
+      ctx.setLineDash([]);
+      var bw=boxW/64;
+      for(var i=0;i<64;i++){
+        var bh=Math.max(3*u,levels[i]*waveH);
+        ctx.fillStyle=vizColorOverride ||
+          ((vizPalette!=='rainbow'&&vizPalette!=='white')?vizColor(vizPalette,i/64,null):'#ffffff');
+        ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=4*u;
+        ctx.fillRect(boxX+ew.dx*W+i*bw+bw*0.28,waveTop+3*u,bw*0.44,bh);
+      }
+      ctx.shadowBlur=0;
+    }
+    ctx.restore();
+    }
+    /* --- channel logo / name top-right --- */
+    if(show.channel){
+      var ec2=elState.channel;
+      if(logoImg){
+        var lh=58*u*ec2.scale, lw=Math.min(240*u*ec2.scale,logoImg.naturalWidth*(lh/logoImg.naturalHeight));
+        ctx.save(); ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=10*u;
+        ctx.drawImage(logoImg,W-26*u-lw+ec2.dx*W,22*u+ec2.dy*H,lw,lh); ctx.restore();
+        setBounds('channel',W-26*u-lw+ec2.dx*W,22*u+ec2.dy*H,lw,lh,'চ্যানেলের লোগো');
+      }else{
+        var ch=$('nvChannel').value.trim();
+        if(ch){
+          ctx.textAlign='right';
+          ctx.font='700 '+Math.round(34*u*ec2.scale)+'px "Hind Siliguri",sans-serif';
+          ctx.fillStyle=ec2.color||'#ffffff'; ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=8*u;
+          ctx.fillText(ch,W-30*u+ec2.dx*W,58*u+ec2.dy*H);
+          setBounds('channel',W-30*u-ctx.measureText(ch).width-46*u+ec2.dx*W,16*u+ec2.dy*H,
+            ctx.measureText(ch).width+46*u,52*u*ec2.scale,'চ্যানেলের নাম/লোগো');
+          ctx.shadowBlur=0; ctx.textAlign='left';
+          ctx.fillStyle=ec2.color2||'#e8262d';
+          ctx.beginPath(); ctx.arc(W-30*u-ctx.measureText(ch).width-24*u+ec2.dx*W,46*u+ec2.dy*H,11*u,0,Math.PI*2); ctx.fill();
+        }
+      }
+      /* small mark bottom-right above ticker */
+      ctx.fillStyle='#f06449';
+      ctx.beginPath(); ctx.arc(W-42*u,availH-34*u,17*u,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#f06449'; ctx.lineWidth=3.4*u; ctx.lineCap='round';
+      for(var k=0;k<5;k++){
+        var ang=-Math.PI/2+(k-2)*0.55;
+        ctx.beginPath();
+        ctx.moveTo(W-42*u+Math.cos(ang)*23*u,availH-34*u+Math.sin(ang)*23*u);
+        ctx.lineTo(W-42*u+Math.cos(ang)*31*u,availH-34*u+Math.sin(ang)*31*u);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    /* --- scrolling full-news strip --- */
+    if(scrollText && !elState.scroll.hidden){
+      var esc=elState.scroll;
+      var sy=H-tickerH-stripH+esc.dy*H;
+      setBounds('scroll',esc.dx*W,sy,W,stripH,'স্ক্রলিং সংবাদ');
+      ctx.save(); ctx.translate(esc.dx*W,0);
+      ctx.fillStyle=esc.color2?hexA(esc.color2,0.94):'rgba(8,10,14,.92)'; ctx.fillRect(0,sy,W,stripH);
+      ctx.font='700 '+Math.round(27*u)+'px "Hind Siliguri",sans-serif';
+      var labW=ctx.measureText('সংবাদ').width+38*u;
+      ctx.fillStyle=esc.color||theme.main; ctx.fillRect(0,sy,labW,stripH);
+      ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('সংবাদ',labW/2,sy+stripH/2+2*u);
+      ctx.textAlign='left';
+      scrollingText(scrollText,labW+16*u,sy+stripH/2+2*u,W-labW-16*u,
+        (Number($('nvTickerSpeed').value)||90)*u,now,'#f8fafc',
+        '500 '+Math.round(28*u)+'px "Hind Siliguri",sans-serif','   •   ');
+      ctx.textBaseline='alphabetic';
+      ctx.restore();
+    }
+    /* voice progress line */
+    var d=duration();
+    if(d>0){
+      ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(0,0,W,5*u);
+      ctx.fillStyle='#e8262d'; ctx.fillRect(0,0,W*Math.max(0,Math.min(1,t/d)),5*u);
+    }
   }
   function draw(now){
     now=now||performance.now();
     var dt=lastFrameNow?Math.min(0.1,(now-lastFrameNow)/1000):0;
     lastFrameNow=now;
-    if(demoPlaying && !hasVideo){
+    if(demoPlaying && !masterIsVoice() && (!hasVideo || audioNewsOn)){
       demoTime+=dt*(Number($('nvSpeed').value)||1);
       var dEnd=Number($('nvTrimEnd').value)||DEMO_DUR;
       if(demoTime>=dEnd-0.02){
@@ -1077,27 +1540,41 @@
     }
     var W=canvas.width,H=canvas.height;
     var u=Math.sqrt(W*H)/960;
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    elBounds={};
+    setBounds('video',0,0,W,H,audioNewsOn?'শেষের ভিডিও':'ভিডিও / ব্যাকগ্রাউন্ড');
     ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
-    if(hasVideo && video.readyState>=2){
-      var filter='brightness('+$('nvBright').value+'%) contrast('+$('nvContrast').value+
-                 '%) saturate('+$('nvSaturate').value+'%)';
-      var vw=video.videoWidth,vh=video.videoHeight;
-      if(fitMode==='fill'){
-        drawVideoCover(W,H,filter);
-      } else {
-        if(fitMode==='bg') drawBackground(W,H,u,now,false);
-        else drawVideoCover(W,H,'blur('+Math.round(Number($('nvBlur').value)*u)+'px) brightness(55%) saturate(120%)');
-        var scale=Math.min(W/vw,H/vh), w=vw*scale,h=vh*scale;
-        ctx.save(); ctx.filter=filter;
-        ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=fitMode==='bg'?26*u:0;
-        ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h); ctx.restore();
+    var tt0=currentT();
+    syncEndVideo(tt0);
+    if(audioNewsOn){
+      var evStart=endVideoStart();
+      var inEnd=isFinite(evStart) && tt0>=evStart && hasVideo && video.readyState>=2;
+      if(inEnd){
+        drawVideoFrame(W,H,u);
+        drawOverlayInto(ctx,W,H,overlayFx,now,Number($('nvOverlayOpacity').value)/100);
+        drawVisualizer(W,H,now);
+        drawOverlays(W,H,u,now,true);
+      }else{
+        drawAudioNewsFrame(W,H,u,now);
+        if(isFinite(evStart) && tt0>evStart-0.5 && tt0<evStart && hasVideo && video.readyState>=2){
+          ctx.save(); ctx.globalAlpha=(tt0-(evStart-0.5))/0.5;
+          drawVideoFrame(W,H,u); ctx.restore();
+        }
+        drawOverlayInto(ctx,W,H,overlayFx,now,Number($('nvOverlayOpacity').value)/100);
+        drawOverlays(W,H,u,now,false);
       }
+    }else if(hasVideo && video.readyState>=2){
+      drawVideoFrame(W,H,u);
+      drawOverlayInto(ctx,W,H,overlayFx,now,Number($('nvOverlayOpacity').value)/100);
+      drawVisualizer(W,H,now);
+      drawOverlays(W,H,u,now,false);
     } else {
       drawBackground(W,H,u,now,bgMode==='stock');
+      drawOverlayInto(ctx,W,H,overlayFx,now,Number($('nvOverlayOpacity').value)/100);
+      drawVisualizer(W,H,now);
+      drawOverlays(W,H,u,now,false);
     }
-    drawOverlayInto(ctx,W,H,overlayFx,now,Number($('nvOverlayOpacity').value)/100);
-    drawVisualizer(W,H,now);
-    drawOverlays(W,H,u,now);
+    if(!exporting) drawSelection(W,H,u);
     var d=duration(), tt=currentT();
     timeEl.textContent=fmt2(tt)+' / '+fmt2(d);
     var inner=$('tlInner');
@@ -1108,8 +1585,13 @@
       var pct=end>start?Math.max(0,Math.min(100,(tt-start)/(end-start)*100)):0;
       $('nvProgressBar').style.width=pct+'%';
       $('nvProgressText').textContent='এক্সপোর্ট হচ্ছে… '+Math.round(pct)+'% — ট্যাবটি সামনে রাখুন';
-      if(hasVideo && video.currentTime>=end-0.03) stopExport(false);
-    } else if(hasVideo && !video.paused && isFinite(video.duration) && video.currentTime>=end-0.03){
+      if(masterIsVoice() && voice.currentTime>=end-0.03) stopExport(false);
+      else if(!audioNewsOn && hasVideo && video.currentTime>=end-0.03) stopExport(false);
+    } else if(masterIsVoice() && !voice.paused && voice.currentTime>=end-0.03){
+      voice.pause(); video.pause();
+      voice.currentTime=Number($('nvTrimStart').value)||0;
+      setPlayIcon(false);
+    } else if(!audioNewsOn && hasVideo && !video.paused && isFinite(video.duration) && video.currentTime>=end-0.03){
       video.pause();
       video.currentTime=Number($('nvTrimStart').value)||0;
     }
@@ -1131,13 +1613,15 @@
     var g=c.getContext('2d');
     g.clearRect(0,0,w,h);
     g.fillStyle='rgba(255,255,255,.85)';
-    if(peaks && peaks.length){
+    var usePeaks=(audioNewsOn && voicePeaks && voicePeaks.length)?voicePeaks:
+                 (!audioNewsOn && peaks && peaks.length)?peaks:null;
+    if(usePeaks){
       var d=duration(), r=trimRange();
       var n=Math.max(20,Math.floor(w/3));
       for(var i=0;i<n;i++){
         var t=r[0]+(r[1]-r[0])*(i/n);
-        var idx=Math.min(peaks.length-1,Math.floor(t/d*peaks.length));
-        var amp=Math.max(0.06,peaks[idx]);
+        var idx=Math.min(usePeaks.length-1,Math.floor(t/d*usePeaks.length));
+        var amp=Math.max(0.06,usePeaks[idx]);
         var bh=amp*(h-4);
         g.fillRect(i*3,(h-bh)/2,2,bh);
       }
@@ -1164,17 +1648,42 @@
     }
     var r=trimRange();
     var left=(r[0]/d)*w, width=Math.max(26,((r[1]-r[0])/d)*w);
-    ['tlTextClip','tlVideoClip','tlAudioClip'].forEach(function(id){
-      var el=$(id); el.style.left=left+'px'; el.style.width=width+'px';
-    });
-    $('tlTextLabel').textContent='T · '+($('nvHeadline').value.trim()||'শিরোনাম');
-    $('tlVideoLabel').textContent=hasVideo?fileName:'স্টক / ব্যাকগ্রাউন্ড';
-    $('tlAudioLabel').textContent=hasVideo?'♪ অডিও':'♪ ওয়েভফর্ম';
+    if(audioNewsOn){
+      var ev=endVideoStart();
+      var boundary=isFinite(ev)?ev:r[1];
+      var tEl=$('tlTextClip'), vEl=$('tlVideoClip'), aEl=$('tlAudioClip');
+      tEl.style.left=left+'px';
+      tEl.style.width=Math.max(26,((boundary-r[0])/d)*w)+'px';
+      vEl.style.left=((boundary/d)*w)+'px';
+      vEl.style.width=isFinite(ev)?Math.max(26,((r[1]-boundary)/d)*w)+'px':'26px';
+      aEl.style.left=left+'px'; aEl.style.width=width+'px';
+      $('tlTextLabel').textContent='T · টাইটেল+ছবি · '+($('anTitle').value.trim()||'শিরোনাম');
+      $('tlVideoLabel').textContent=hasVideo?('শেষের ভিডিও · '+fileName):'শেষে ভিডিও যোগ করুন';
+      $('tlAudioLabel').textContent=hasVoice?('♪ '+voiceName):'♪ পুরো নিউজের অডিও যোগ করুন';
+      var seq=$('anSeqInfo');
+      if(seq){
+        seq.textContent=hasVoice
+          ? ('সিকোয়েন্স: '+fmt(r[0])+'–'+fmt(boundary)+' টাইটেল+ছবি (ভয়েস চলবে, টিকার স্ক্রল হবে)'+
+             (isFinite(ev)?(' · '+fmt(boundary)+'–'+fmt(r[1])+' শেষের ভিডিও'):' · শেষে ভিডিও নেই')+
+             ' · মোট '+fmt(r[1]-r[0])+' · '+canvas.width+'×'+canvas.height+' HD')
+          : 'ধাপ: ১) পুরো নিউজের অডিও দিন ২) নিউজের ছবি ও টাইটেল দিন ৩) শেষের ভিডিও দিন ৪) উপরে Publish · ডাউনলোড চাপুন।';
+      }
+    }else{
+      ['tlTextClip','tlVideoClip','tlAudioClip'].forEach(function(id){
+        var el=$(id); el.style.left=left+'px'; el.style.width=width+'px';
+      });
+      $('tlTextLabel').textContent='T · '+($('nvHeadline').value.trim()||'শিরোনাম');
+      $('tlVideoLabel').textContent=hasVideo?fileName:'স্টক / ব্যাকগ্রাউন্ড';
+      $('tlAudioLabel').textContent=hasVideo?'♪ অডিও':'♪ ওয়েভফর্ম';
+    }
     drawWave();
   }
   $('tlZoom').addEventListener('input',updateTimeline);
   window.addEventListener('resize',updateTimeline);
-  $('nvHeadline').addEventListener('input',updateTimeline);
+  $('nvHeadline').addEventListener('input',function(){
+    if($('anTitle').value!==this.value) $('anTitle').value=this.value;
+    updateTimeline();
+  });
   function seekFromEvent(e){
     if(exporting) return;
     var rect=$('tlInner').getBoundingClientRect();
@@ -1194,17 +1703,26 @@
       window.addEventListener('pointerup',up);
     });
   }
-  wireScrub('tlRuler'); wireScrub('tlVideoClip');
-  document.querySelector('.clip.text').addEventListener('pointerdown',seekFromEvent);
-  document.querySelector('.clip.audio').addEventListener('pointerdown',seekFromEvent);
-  function wireHandle(id,isStart){
+  wireScrub('tlRuler');
+  wireClip('tlTextClip','headline');
+  wireClip('tlVideoClip','video');
+  wireClip('tlAudioClip','audio');
+  function wireHandle(id,role){
     $(id).addEventListener('pointerdown',function(e){
       if(exporting) return;
       e.preventDefault(); e.stopPropagation();
+      selectClip(e.target.closest('.clip').id);
       var move=function(ev){
         var rect=$('tlInner').getBoundingClientRect();
         var tt=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width))*duration();
-        var input=isStart?$('nvTrimStart'):$('nvTrimEnd');
+        if(role.indexOf('boundary')===0 && audioNewsOn){
+          var r=trimRange();
+          var ed=Math.max(2,Math.min(60,r[1]-tt));
+          $('anEndDur').value=ed;
+          $('anEndDur').dispatchEvent(new Event('input'));
+          return;
+        }
+        var input=(role==='start'||role==='boundaryStart')?$('nvTrimStart'):$('nvTrimEnd');
         input.value=tt;
         input.dispatchEvent(new Event('input'));
       };
@@ -1216,7 +1734,9 @@
       window.addEventListener('pointerup',up);
     });
   }
-  wireHandle('handleL',true); wireHandle('handleR',false);
+  wireHandle('handleL','boundaryStart'); wireHandle('handleR','end');
+  wireHandle('handleTL','start'); wireHandle('handleTR','boundaryEnd');
+  wireHandle('handleAL','start'); wireHandle('handleAR','end');
 
   /* ----- upload ----- */
   var objectUrl=null;
@@ -1294,13 +1814,15 @@
     var f=this.files[0]; this.value=''; loadVideo(f);
   });
   $('nvRemoveVideo').addEventListener('click',function(){
-    hasVideo=false; fileName=''; peaks=null; demoPlaying=false; demoTime=0;
+    hasVideo=false; fileName=''; peaks=null;
+    if(!audioNewsOn){ demoPlaying=false; demoTime=0; }
+    $('anEndVideoLabel').textContent='🎬 শেষের ভিডিও যোগ করুন';
     video.pause(); video.removeAttribute('src'); video.load();
     if(objectUrl){ URL.revokeObjectURL(objectUrl); objectUrl=null; }
     $('tlStrip').innerHTML=''; $('nvFileInfo').textContent='';
-    this.hidden=true; setPlayIcon(false);
+    this.hidden=true; if(!audioNewsOn) setPlayIcon(false);
     var ts=$('nvTrimStart'), te=$('nvTrimEnd');
-    ts.max=DEMO_DUR; ts.value=0; te.max=DEMO_DUR; te.value=DEMO_DUR;
+    if(!audioNewsOn){ ts.max=DEMO_DUR; ts.value=0; te.max=DEMO_DUR; te.value=DEMO_DUR; }
     updateTrimLabels(); fitZoomToTimeline();
     setStatus('স্টক মোডে ফিরেছেন। ব্যাকগ্রাউন্ড, লেখা আর ওয়েভফর্ম দিয়ে ডাউনলোডও করা যাবে।');
   });
@@ -1320,18 +1842,28 @@
   window.addEventListener('drop',function(e){
     e.preventDefault();
     var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if(f && f.type && f.type.indexOf('image/')===0) loadLogoFile(f);
+    if(!f) return;
+    if(f.type && f.type.indexOf('audio/')===0) loadVoice(f);
+    else if(f.type && f.type.indexOf('image/')===0){
+      if(audioNewsOn) loadNewsImage(f); else loadLogoFile(f);
+    }
     else loadVideo(f);
   });
   video.addEventListener('loadedmetadata',function(){
-    hasVideo=true; demoPlaying=false;
+    hasVideo=true;
+    if(!audioNewsOn) demoPlaying=false;
     $('nvRemoveVideo').hidden=false;
     var d=video.duration||0;
-    var ts=$('nvTrimStart'), te=$('nvTrimEnd');
-    ts.max=d; ts.value=0; te.max=d; te.value=d;
+    if(!audioNewsOn){
+      var ts=$('nvTrimStart'), te=$('nvTrimEnd');
+      ts.max=d; ts.value=0; te.max=d; te.value=d;
+    }
     updateTrimLabels();
     $('nvFileInfo').textContent='✓ '+fileName+' · '+fmt(d)+' · '+video.videoWidth+'×'+video.videoHeight;
-    setStatus('ভিডিও তৈরি। ▶ বা Space চাপ দিয়ে প্রিভিউ দেখুন, লেখা বদলান, তারপর উপরে ডাউনলোড চাপুন।');
+    $('anEndVideoLabel').textContent='✓ শেষের ভিডিও: '+fileName+' — বদলাতে আবার চাপ দিন';
+    setStatus(audioNewsOn
+      ? 'শেষের ভিডিও বসানো হয়েছে — ভয়েসের শেষ অংশে এটি চলবে। ▶ চাপ দিয়ে প্রিভিউ দেখুন।'
+      : 'ভিডিও তৈরি। ▶ বা Space চাপ দিয়ে প্রিভিউ দেখুন, লেখা বদলান, তারপর উপরে ডাউনলোড চাপুন।');
     fitZoomToTimeline();
     updateTimeline();
     captureThumbs(loadToken);
@@ -1373,7 +1905,9 @@
   }
   segWire('nvAspect','aspect',function(a){
     var s=ASPECTS[a]; canvas.width=s[0]; canvas.height=s[1];
-    setStatus('সাইজ '+a+' করা হয়েছে ('+s[0]+'×'+s[1]+')।');
+    pressIn('anSizes',s[0]+'x'+s[1],'size');
+    setStatus('সাইজ '+a+' করা হয়েছে ('+s[0]+'×'+s[1]+' HD)।');
+    updateTimeline();
   });
   function setFit(f){
     fitMode=f;
@@ -1408,6 +1942,8 @@
     });
   }
   segWire('nvTemplates','template',function(t){
+    if(t==='audionews'){ setAudioNews(true); return; }
+    if(audioNewsOn) setAudioNews(false);
     if(t==='breaking'){
       theme=THEMES.red; pressIn('nvThemes','red','theme');
       $('nvBadge').value='LIVE'; $('nvTickerLabel').value='JUST IN';
@@ -1537,6 +2073,7 @@
 
   /* ----- playback ----- */
   var audioCtx=null, gainNode=null, streamDest=null, audioTried=false, muted=false;
+  var videoGainNode=null, voiceGainNode=null;
   function ensureAudio(){
     if(audioCtx){ if(audioCtx.state==='suspended') audioCtx.resume(); return; }
     if(audioTried) return; audioTried=true;
@@ -1544,13 +2081,17 @@
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return;
       audioCtx=new AC();
-      var src=audioCtx.createMediaElementSource(video);
       gainNode=audioCtx.createGain();
       streamDest=audioCtx.createMediaStreamDestination();
       analyser=audioCtx.createAnalyser();
       analyser.fftSize=256; analyser.smoothingTimeConstant=0.82;
       freqData=new Uint8Array(analyser.frequencyBinCount);
-      src.connect(gainNode);
+      videoGainNode=audioCtx.createGain();
+      voiceGainNode=audioCtx.createGain();
+      audioCtx.createMediaElementSource(video).connect(videoGainNode);
+      audioCtx.createMediaElementSource(voice).connect(voiceGainNode);
+      videoGainNode.connect(gainNode);
+      voiceGainNode.connect(gainNode);
       gainNode.connect(audioCtx.destination);
       gainNode.connect(streamDest);
       gainNode.connect(analyser);
@@ -1561,8 +2102,15 @@
   function applyVolume(){
     var v=Number($('nvVolume').value)/100;
     if(muted) v=0;
-    if(gainNode) gainNode.gain.value=v;
-    else video.volume=Math.max(0,Math.min(1,v));
+    var endVol=Number($('anEndVol').value)/100;
+    if(gainNode){
+      gainNode.gain.value=v;
+      if(videoGainNode) videoGainNode.gain.value=audioNewsOn?endVol:1;
+      if(voiceGainNode) voiceGainNode.gain.value=audioNewsOn?1:0;
+    }else{
+      voice.volume=Math.max(0,Math.min(1,v));
+      video.volume=Math.max(0,Math.min(1,audioNewsOn?v*endVol:v));
+    }
   }
   $('nvVolume').addEventListener('input',applyVolume);
   $('nvMute').addEventListener('click',function(){
@@ -1573,10 +2121,31 @@
   });
   $('nvSpeed').addEventListener('change',function(){
     video.playbackRate=Number(this.value)||1;
+    voice.playbackRate=Number(this.value)||1;
     setStatus('গতি '+this.value+'× করা হয়েছে।');
   });
   function togglePlay(){
     if(exporting) return;
+    if(audioNewsOn){
+      if(hasVoice){
+        ensureAudio();
+        if(voice.paused){
+          var endV=Number($('nvTrimEnd').value)||voice.duration;
+          if(voice.currentTime>=endV-0.05) voice.currentTime=Number($('nvTrimStart').value)||0;
+          voice.playbackRate=Number($('nvSpeed').value)||1;
+          var prv=voice.play();
+          if(prv && prv.catch) prv.catch(function(){ setStatus('অডিও চালানো যাচ্ছে না। আবার প্লে চাপুন।'); });
+          setStatus('অডিও সংবাদ চলছে — ভয়েস শোনা যাচ্ছে, টিকার স্ক্রল হচ্ছে।');
+        }else{ voice.pause(); video.pause(); setPlayIcon(false); }
+      }else{
+        var endD2=Number($('nvTrimEnd').value)||DEMO_DUR;
+        if(!demoPlaying && demoTime>=endD2-0.05) demoTime=Number($('nvTrimStart').value)||0;
+        demoPlaying=!demoPlaying;
+        setPlayIcon(demoPlaying);
+        setStatus(demoPlaying?'প্রিভিউ চলছে। ভয়েস শুনতে পুরো নিউজের অডিও আপলোড করুন।':'প্রিভিউ থামানো হয়েছে।');
+      }
+      return;
+    }
     if(!hasVideo){
       var endD=Number($('nvTrimEnd').value)||DEMO_DUR;
       if(!demoPlaying && demoTime>=endD-0.05) demoTime=Number($('nvTrimStart').value)||0;
@@ -1599,8 +2168,10 @@
       ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
       : '<path d="M8 5v14l11-7L8 5Z"/>';
   }
-  video.addEventListener('play',function(){ setPlayIcon(true); });
-  video.addEventListener('pause',function(){ setPlayIcon(false); });
+  video.addEventListener('play',function(){ if(!audioNewsOn) setPlayIcon(true); });
+  video.addEventListener('pause',function(){ if(!audioNewsOn) setPlayIcon(false); });
+  voice.addEventListener('play',function(){ setPlayIcon(true); });
+  voice.addEventListener('pause',function(){ if(audioNewsOn) setPlayIcon(false); });
   $('skipBack').addEventListener('click',function(){
     if(!exporting) setCurrentT(currentT()-5);
   });
@@ -1662,12 +2233,595 @@
     setStatus('কালার আগের মতো করা হয়েছে।');
   });
 
+
+  /* ----- audio news mode ----- */
+  function setAudioNews(on){
+    if(on===audioNewsOn){
+      $('anToggle').setAttribute('aria-pressed',on?'true':'false');
+      return;
+    }
+    audioNewsOn=on;
+    try{ voice.pause(); video.pause(); }catch(e){}
+    demoPlaying=false; setPlayIcon(false);
+    var btn=$('anToggle');
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'🎙 অডিও সংবাদ মোড চালু আছে — বন্ধ করতে চাপ দিন'
+                      :'🎙 অডিও সংবাদ মোড চালু করুন';
+    pressIn('nvTemplates',on?'audionews':'breaking','template');
+    var ts=$('nvTrimStart'), te=$('nvTrimEnd');
+    if(on){
+      openPane('paneAudioNews');
+      vizOn=true; vizType='bars'; vizPalette='white'; vizColorOverride=null;
+      $('nvVizToggle').setAttribute('aria-pressed','true');
+      $('nvVizToggle').textContent='🎵 ওয়েভফর্ম চালু আছে — বন্ধ করতে চাপ দিন';
+      $('nvVizGrid').querySelectorAll('button').forEach(function(b){
+        b.setAttribute('aria-pressed',b.title.indexOf('বার · সাদা')===0?'true':'false');
+      });
+      setToggle('nvTglBadge','badge',false);
+      setToggle('nvTglTicker','ticker',true);
+      setToggle('nvTglChannel','channel',true);
+      var d=duration();
+      ts.max=d; te.max=d; ts.value=0; te.value=d;
+      demoTime=0;
+      setStatus(hasVoice
+        ? 'অডিও সংবাদ মোড চালু। ▶ চাপ দিলে ভয়েস শোনা যাবে, মাঝখানে টাইটেল-ছবি, শেষে ভিডিও চলবে।'
+        : 'অডিও সংবাদ মোড চালু। প্রথমে পুরো নিউজের ভয়েস অডিও আপলোড করুন।');
+    }else{
+      var d2=hasVideo&&isFinite(video.duration)?video.duration:DEMO_DUR;
+      ts.max=d2; te.max=d2; ts.value=0; te.value=d2;
+      demoTime=0;
+      setStatus('সাধারণ নিউজ ভিডিও মোডে ফিরেছেন। আগের সব ফিচার আগের মতোই আছে।');
+    }
+    applyVolume();
+    updateTrimLabels();
+    fitZoomToTimeline();
+    updateTimeline();
+  }
+  $('anToggle').addEventListener('click',function(){ setAudioNews(!audioNewsOn); });
+
+  var voiceUrl=null;
+  function loadVoice(file){
+    if(!file) return;
+    var okType=file.type && file.type.indexOf('audio/')===0;
+    var okExt=/\.(mp3|wav|m4a|ogg|aac)$/i.test(file.name||'');
+    if(!okType && !okExt){
+      setStatus('এটি অডিও ফাইল নয়। MP3 বা WAV ভয়েস অডিও বেছে নিন।'); return;
+    }
+    if(voiceUrl) URL.revokeObjectURL(voiceUrl);
+    voiceUrl=URL.createObjectURL(file);
+    voiceName=file.name; voicePeaks=null; voiceToken++;
+    voice.src=voiceUrl; voice.load();
+    setAudioNews(true);
+    openPane('paneAudioNews');
+    setStatus('ভয়েস অডিও লোড হচ্ছে…');
+    decodeVoiceWave(file,voiceToken);
+  }
+  function decodeVoiceWave(file,token){
+    try{
+      file.arrayBuffer().then(function(buf){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC) return;
+        var ac=new AC();
+        return ac.decodeAudioData(buf).then(function(audio){
+          if(token!==voiceToken) return;
+          var ch=audio.getChannelData(0), N=900, block=Math.floor(ch.length/N)||1;
+          voicePeaks=[];
+          for(var i=0;i<N;i++){
+            var max=0;
+            for(var j=0;j<block;j+=Math.max(1,Math.floor(block/60))){
+              var v=Math.abs(ch[i*block+j]||0); if(v>max) max=v;
+            }
+            voicePeaks.push(max);
+          }
+          updateTimeline();
+          if(ac.close) ac.close();
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+  voice.addEventListener('loadedmetadata',function(){
+    hasVoice=true;
+    $('anAudioRemove').hidden=false;
+    $('anAudioInfo').textContent='✓ '+voiceName+' · '+fmt(voice.duration);
+    if(audioNewsOn){
+      var ts=$('nvTrimStart'), te=$('nvTrimEnd');
+      ts.max=voice.duration; ts.value=0;
+      te.max=voice.duration; te.value=voice.duration;
+      updateTrimLabels(); fitZoomToTimeline();
+    }
+    updateTimeline();
+    setStatus('ভয়েস অডিও তৈরি ('+fmt(voice.duration)+')। এখন নিউজের ছবি ও টাইটেল দিন, ▶ চাপ দিয়ে শুনুন।');
+  });
+  voice.addEventListener('error',function(){
+    if(voice.src) setStatus('এই অডিওটি ব্রাউজারে খোলা যাচ্ছে না। MP3 বা WAV ফরম্যাটে চেষ্টা করুন।');
+  });
+  voice.addEventListener('ended',function(){
+    setPlayIcon(false);
+    if(exporting) stopExport(false);
+  });
+  $('anAudioFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; loadVoice(f);
+  });
+  var anDrop=$('anAudioDrop');
+  ['dragenter','dragover'].forEach(function(ev){
+    anDrop.addEventListener(ev,function(e){ e.preventDefault(); anDrop.classList.add('drag'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    anDrop.addEventListener(ev,function(e){ e.preventDefault(); anDrop.classList.remove('drag'); });
+  });
+  anDrop.addEventListener('drop',function(e){
+    e.stopPropagation();
+    loadVoice(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+  $('anAudioRemove').addEventListener('click',function(){
+    hasVoice=false; voiceName=''; voicePeaks=null;
+    voice.pause(); voice.removeAttribute('src'); voice.load();
+    if(voiceUrl){ URL.revokeObjectURL(voiceUrl); voiceUrl=null; }
+    $('anAudioInfo').textContent=''; this.hidden=true;
+    var ts=$('nvTrimStart'), te=$('nvTrimEnd');
+    ts.max=DEMO_DUR; ts.value=0; te.max=DEMO_DUR; te.value=DEMO_DUR;
+    demoTime=0; updateTrimLabels(); fitZoomToTimeline(); updateTimeline();
+    setStatus('ভয়েস অডিও সরানো হয়েছে। নতুন অডিও আপলোড করুন।');
+  });
+
+  function loadNewsImage(f){
+    if(!f) return;
+    var img=new Image();
+    img.onload=function(){
+      newsImg=img;
+      $('anImageLabel').textContent='✓ নিউজের ছবি বসানো হয়েছে — বদলাতে আবার চাপ দিন';
+      $('anImageRemove').hidden=false;
+      setAudioNews(true);
+      setStatus('নিউজের ছবি বসানো হয়েছে — লাল ফ্রেমে মাঝখানে দেখা যাচ্ছে।');
+    };
+    img.onerror=function(){ setStatus('এই ছবিটি খোলা যাচ্ছে না। PNG বা JPG ছবি দিন।'); };
+    img.src=URL.createObjectURL(f);
+  }
+  $('anImageFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; loadNewsImage(f);
+  });
+  $('anImageRemove').addEventListener('click',function(){
+    newsImg=null; this.hidden=true;
+    $('anImageLabel').textContent='🖼 নিউজের ছবি যোগ করুন';
+    setStatus('নিউজের ছবি সরানো হয়েছে।');
+  });
+  $('anEndVideoFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value='';
+    setAudioNews(true);
+    loadVideo(f);
+  });
+  $('anLogoFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; loadLogoFile(f);
+  });
+  $('anTitle').addEventListener('input',function(){
+    $('nvHeadline').value=this.value;
+    updateTimeline();
+  });
+  $('anChannel').addEventListener('input',function(){ $('nvChannel').value=this.value; });
+  $('nvChannel').addEventListener('input',function(){
+    if($('anChannel').value!==this.value) $('anChannel').value=this.value;
+  });
+  $('anScrollText').addEventListener('input',function(){});
+  $('anEndToggle').addEventListener('click',function(){
+    endVideoOn=!endVideoOn;
+    this.setAttribute('aria-pressed',endVideoOn?'true':'false');
+    this.textContent=endVideoOn?'🎬 শেষে ভিডিও চালু আছে — বন্ধ করতে চাপ দিন'
+                               :'🎬 শেষে ভিডিও বন্ধ — চালু করতে চাপ দিন';
+    updateTimeline();
+    setStatus(endVideoOn?'শেষে ভিডিও দেখানো হবে।':'শেষে ভিডিও বন্ধ — পুরো সময় টাইটেল-ছবি থাকবে।');
+  });
+  $('anEndDur').addEventListener('input',function(){
+    $('anEndDurVal').textContent=this.value+' সেকেন্ড';
+    updateTimeline();
+  });
+  $('anEndVol').addEventListener('input',function(){
+    $('anEndVolVal').textContent=this.value+'%';
+    applyVolume();
+  });
+  segWire('anSizes','size',function(sz){
+    var parts=sz.split('x');
+    canvas.width=Number(parts[0]); canvas.height=Number(parts[1]);
+    var ratio=canvas.width/canvas.height;
+    var match=ratio>1.4?'16:9':ratio<0.7?'9:16':ratio<0.9?'4:5':'1:1';
+    pressIn('nvAspect',match,'aspect');
+    setStatus('HD সাইজ '+sz.replace('x','×')+' করা হয়েছে। ডাউনলোড এই সাইজেই হবে।');
+    updateTimeline();
+  });
+
+
+  /* ----- direct editing: select / drag / resize / properties ----- */
+  function setInputVal(el,v){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); }
+  var EL_CFG={
+    badge:{label:'LIVE ব্যাজ',textLabel:'ব্যাজের লেখা',colorLabel:'ব্যাজের রঙ',color2Label:'লেখার রঙ',
+      colorDefault:'#d92323',color2Default:'#ffffff',
+      getText:function(){return $('nvBadge').value;},
+      setText:function(v){setInputVal($('nvBadge'),v);},
+      visible:function(){return show.badge;},
+      setVisible:function(v){setToggle('nvTglBadge','badge',v);}},
+    location:{label:'স্থান',textLabel:'স্থানের নাম',colorLabel:'পেছনের রঙ',color2Label:'লেখার রঙ',
+      colorDefault:'#080a0e',color2Default:'#ffffff',
+      getText:function(){return $('nvSub').value;},
+      setText:function(v){setInputVal($('nvSub'),v);},
+      visible:function(){return show.badge && !elState.location.hidden;},
+      setVisible:function(v){elState.location.hidden=!v; if(v) setToggle('nvTglBadge','badge',true);}},
+    headline:{label:'শিরোনাম',textLabel:'শিরোনামের লেখা',colorLabel:'বারের রঙ',color2Label:'লেখার রঙ',
+      colorDefault:'#080a0e',color2Default:'#ffffff',
+      getText:function(){return $('nvHeadline').value;},
+      setText:function(v){setInputVal($('nvHeadline'),v);},
+      visible:function(){return show.lower;},
+      setVisible:function(v){setToggle('nvTglLower','lower',v);}},
+    title:{label:'টাইটেল',textLabel:'টাইটেলের লেখা',colorLabel:'বাক্সের রঙ',color2Label:'লেখার রঙ',
+      colorDefault:'#d92323',color2Default:'#ffffff',
+      getText:function(){return $('anTitle').value;},
+      setText:function(v){setInputVal($('anTitle'),v);},
+      visible:function(){return !elState.title.hidden;},
+      setVisible:function(v){elState.title.hidden=!v;}},
+    channel:{label:'চ্যানেলের নাম / লোগো',textLabel:'চ্যানেলের নাম',colorLabel:'নামের রঙ',color2Label:'চিহ্নের রঙ',
+      colorDefault:'#ffffff',color2Default:'#f97316',
+      getText:function(){return $('nvChannel').value;},
+      setText:function(v){setInputVal($('nvChannel'),v);},
+      visible:function(){return show.channel;},
+      setVisible:function(v){setToggle('nvTglChannel','channel',v);},
+      replace:{accept:'image/*',label:'🖼 লোগো বদলে দিন'}},
+    ticker:{label:'স্ক্রলিং টিকার',textLabel:'সাদা টিকারের লেখা',text2Label:'কালো টিকারের শিরোনামসমূহ',
+      colorLabel:'লেবেলের রঙ',color2Label:'সাদা বারের রঙ',
+      colorDefault:'#d92323',color2Default:'#f8fafc',
+      getText:function(){return $('nvTicker').value;},
+      setText:function(v){setInputVal($('nvTicker'),v);},
+      getText2:function(){return $('nvTicker2').value;},
+      setText2:function(v){setInputVal($('nvTicker2'),v);},
+      visible:function(){return show.ticker;},
+      setVisible:function(v){setToggle('nvTglTicker','ticker',v);}},
+    scroll:{label:'স্ক্রলিং সংবাদ',textLabel:'পুরো নিউজের লেখা (স্ক্রল হবে)',
+      colorLabel:'লেবেলের রঙ',color2Label:'বারের রঙ',
+      colorDefault:'#d92323',color2Default:'#080a0e',
+      getText:function(){return $('anScrollText').value;},
+      setText:function(v){setInputVal($('anScrollText'),v);},
+      visible:function(){return !elState.scroll.hidden;},
+      setVisible:function(v){elState.scroll.hidden=!v;}},
+    image:{label:'নিউজের ছবি',textLabel:'ছবি',readonly:true,noColors:true,
+      getText:function(){return newsImg?'ছবি বসানো আছে':'ছবি নেই — নিচে বাটনে ছবি যোগ করুন';},
+      setText:function(){},
+      visible:function(){return !elState.image.hidden;},
+      setVisible:function(v){elState.image.hidden=!v;},
+      replace:{accept:'image/*',label:'🖼 ছবি বদলে দিন'}},
+    waveform:{label:'ওয়েভফর্ম',textLabel:'স্টাইল',readonly:true,noColor2:true,
+      colorLabel:'ওয়েভফর্মের রঙ',colorDefault:'#22c55e',
+      getText:function(){return vizType+' · '+vizPalette;},
+      setText:function(){},
+      visible:function(){return vizOn;},
+      setVisible:function(v){
+        vizOn=v;
+        $('nvVizToggle').setAttribute('aria-pressed',v?'true':'false');
+        $('nvVizToggle').textContent=v?'🎵 ওয়েভফর্ম চালু আছে — বন্ধ করতে চাপ দিন'
+                                      :'🔇 ওয়েভফর্ম বন্ধ — চালু করতে চাপ দিন';
+      }},
+    video:{label:'ভিডিও',textLabel:'ভিডিও ফাইল',readonly:true,noColors:true,noHide:true,
+      getText:function(){return hasVideo?fileName:'ভিডিও নেই — নিচে বাটনে ভিডিও যোগ করুন';},
+      setText:function(){},
+      visible:function(){return true;},
+      setVisible:function(){},
+      replace:{accept:'video/*',label:'🎬 ভিডিও বদলে দিন'}},
+    audio:{label:'অডিও',textLabel:'অডিও ফাইল',readonly:true,noColors:true,noHide:true,
+      sizeLabel:'ভলিউম',
+      getText:function(){return hasVoice?voiceName:(hasVideo?'ভিডিওর নিজের অডিও':'অডিও নেই — নিচে বাটনে ভয়েস যোগ করুন');},
+      setText:function(){},
+      visible:function(){return true;},
+      setVisible:function(){},
+      replace:{accept:'audio/*,.mp3,.wav,.m4a',label:'🎙 ভয়েস অডিও বদলে দিন'}}
+  };
+  var CLIP_FOR={headline:'tlTextClip',title:'tlTextClip',ticker:'tlTextClip',scroll:'tlTextClip',
+                video:'tlVideoClip',image:'tlVideoClip',audio:'tlAudioClip',waveform:'tlAudioClip'};
+  function selectClip(clipId){
+    ['tlTextClip','tlVideoClip','tlAudioClip'].forEach(function(id){
+      $(id).classList.toggle('selected',id===clipId);
+    });
+  }
+  function fillProps(){
+    if(!selectedEl) return;
+    var cfg=EL_CFG[selectedEl], e=elState[selectedEl];
+    $('propTitle').textContent='✏️ '+cfg.label+' এডিট';
+    $('propTextLabel').textContent=cfg.textLabel||'লেখা';
+    $('propText').value=cfg.getText();
+    $('propText').readOnly=!!cfg.readonly;
+    $('propText2Wrap').hidden=!cfg.getText2;
+    if(cfg.getText2){
+      $('propText2Label').textContent=cfg.text2Label||'দ্বিতীয় লেখা';
+      $('propText2').value=cfg.getText2();
+    }
+    $('propColors').style.display=cfg.noColors?'none':'grid';
+    $('propColorWrap').style.display=cfg.noColors?'none':'block';
+    $('propColor2Wrap').style.display=(cfg.noColors||cfg.noColor2)?'none':'block';
+    $('propColorLabel').textContent=cfg.colorLabel||'রঙ';
+    $('propColor2Label').textContent=cfg.color2Label||'লেখার রঙ';
+    $('propColor').value=e.color||cfg.colorDefault||'#d92323';
+    $('propColor2').value=e.color2||cfg.color2Default||'#ffffff';
+    $('propSizeLabel').textContent=cfg.sizeLabel||'সাইজ';
+    var sizeVal=selectedEl==='audio'?Number($('nvVolume').value):Math.round(e.scale*100);
+    $('propSize').value=Math.max(40,Math.min(220,sizeVal));
+    $('propSizeVal').textContent=sizeVal+'%';
+    $('propReplaceWrap').hidden=!cfg.replace;
+    if(cfg.replace){
+      $('propReplaceLabel').textContent=cfg.replace.label;
+      $('propFile').accept=cfg.replace.accept;
+    }
+    $('propShowToggle').style.display=cfg.noHide?'none':'';
+    $('propDelete').style.display=cfg.noHide?'none':'';
+    $('propShowToggle').textContent=cfg.visible()?'লুকান':'দেখান';
+  }
+  function selectElement(id,focusText){
+    selectedEl=id;
+    selectClip(CLIP_FOR[id]||null);
+    fillProps();
+    openPane('propPanel');
+    if(focusText && !EL_CFG[id].readonly){
+      setTimeout(function(){ $('propText').focus(); $('propText').select(); },60);
+    }
+  }
+  function closeProps(){
+    selectedEl=null;
+    selectClip(null);
+    openPane(currentPane);
+  }
+  $('propClose').addEventListener('click',closeProps);
+  $('propText').addEventListener('input',function(){
+    if(selectedEl) EL_CFG[selectedEl].setText(this.value);
+  });
+  $('propText2').addEventListener('input',function(){
+    if(selectedEl && EL_CFG[selectedEl].setText2) EL_CFG[selectedEl].setText2(this.value);
+  });
+  $('propColor').addEventListener('input',function(){
+    if(!selectedEl) return;
+    elState[selectedEl].color=this.value;
+    if(selectedEl==='waveform') vizColorOverride=this.value;
+  });
+  $('propColor2').addEventListener('input',function(){
+    if(selectedEl) elState[selectedEl].color2=this.value;
+  });
+  $('propSize').addEventListener('input',function(){
+    if(!selectedEl) return;
+    $('propSizeVal').textContent=this.value+'%';
+    if(selectedEl==='audio'){
+      setInputVal($('nvVolume'),this.value);
+      $('nvVolumeVal').textContent=this.value+'%';
+    }else{
+      elState[selectedEl].scale=Number(this.value)/100;
+    }
+  });
+  $('propShowToggle').addEventListener('click',function(){
+    if(!selectedEl) return;
+    var cfg=EL_CFG[selectedEl];
+    cfg.setVisible(!cfg.visible());
+    fillProps();
+    setStatus(cfg.label+(cfg.visible()?' দেখানো হচ্ছে।':' লুকানো হয়েছে। এখান থেকেই আবার দেখাতে পারবেন।'));
+  });
+  $('propDelete').addEventListener('click',function(){
+    if(!selectedEl) return;
+    var cfg=EL_CFG[selectedEl];
+    cfg.setVisible(false);
+    fillProps();
+    setStatus(cfg.label+' মুছে ফেলা হয়েছে। ফিরিয়ে আনতে “দেখান” চাপুন।');
+  });
+  $('propReset').addEventListener('click',function(){
+    if(!selectedEl) return;
+    var e=elState[selectedEl];
+    e.dx=0; e.dy=0; e.scale=1; e.color=null; e.color2=null;
+    if(selectedEl==='waveform') vizColorOverride=null;
+    fillProps();
+    setStatus(EL_CFG[selectedEl].label+' আগের জায়গা ও সাইজে ফিরিয়ে আনা হয়েছে।');
+  });
+  $('propFile').addEventListener('change',function(){
+    var f=this.files[0]; this.value='';
+    if(!f || !selectedEl) return;
+    if(selectedEl==='image') loadNewsImage(f);
+    else if(selectedEl==='channel') loadLogoFile(f);
+    else if(selectedEl==='video'){ if(audioNewsOn) setAudioNews(true); loadVideo(f); }
+    else if(selectedEl==='audio') loadVoice(f);
+  });
+
+  var HIT_ORDER=['title','image','badge','location','channel','headline','ticker','scroll','waveform','video'];
+  function hitTest(x,y){
+    for(var i=0;i<HIT_ORDER.length;i++){
+      var b=elBounds[HIT_ORDER[i]];
+      if(b && x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h) return HIT_ORDER[i];
+    }
+    return null;
+  }
+  function drawSelection(W,H,u){
+    function outline(id,color,dashed){
+      var b=elBounds[id]; if(!b) return;
+      ctx.save();
+      ctx.strokeStyle=color; ctx.lineWidth=Math.max(2,2.4*u);
+      if(dashed) ctx.setLineDash([9*u,7*u]);
+      ctx.strokeRect(b.x-4*u,b.y-4*u,b.w+8*u,b.h+8*u);
+      ctx.setLineDash([]);
+      /* label tag */
+      ctx.font='700 '+Math.round(21*u)+'px "Hind Siliguri",sans-serif';
+      var tw=ctx.measureText(b.label).width+20*u;
+      var tx=Math.max(0,Math.min(W-tw,b.x-4*u));
+      var ty=b.y-40*u; if(ty<0) ty=b.y+b.h+8*u;
+      ctx.fillStyle=color;
+      ctx.fillRect(tx,ty,tw,32*u);
+      ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+      ctx.fillText(b.label,tx+10*u,ty+17*u);
+      ctx.textBaseline='alphabetic';
+      ctx.restore();
+    }
+    if(hoverEl && hoverEl!==selectedEl) outline(hoverEl,'rgba(79,124,255,.95)',true);
+    if(selectedEl){
+      outline(selectedEl,'#e8262d',false);
+      var b=elBounds[selectedEl];
+      if(b){
+        ctx.save();
+        var hs=15*u;
+        [[b.x-4*u,b.y-4*u],[b.x+b.w+4*u,b.y-4*u],[b.x-4*u,b.y+b.h+4*u],[b.x+b.w+4*u,b.y+b.h+4*u]]
+        .forEach(function(pt){
+          ctx.fillStyle='#fff'; ctx.strokeStyle='#e8262d'; ctx.lineWidth=2.4*u;
+          ctx.fillRect(pt[0]-hs/2,pt[1]-hs/2,hs,hs);
+          ctx.strokeRect(pt[0]-hs/2,pt[1]-hs/2,hs,hs);
+        });
+        ctx.restore();
+      }
+    }
+  }
+  function canvasPoint(e){
+    var rect=canvas.getBoundingClientRect();
+    return {
+      x:(e.clientX-rect.left)*canvas.width/rect.width,
+      y:(e.clientY-rect.top)*canvas.height/rect.height,
+      rect:rect
+    };
+  }
+  var dragEl=null;
+  canvas.addEventListener('pointerdown',function(e){
+    if(exporting) return;
+    commitInline();
+    var pt=canvasPoint(e);
+    var handlePx=34*canvas.width/pt.rect.width;
+    if(selectedEl && elBounds[selectedEl]){
+      var b=elBounds[selectedEl];
+      if(Math.abs(pt.x-(b.x+b.w))<handlePx && Math.abs(pt.y-(b.y+b.h))<handlePx){
+        dragEl={id:selectedEl,mode:'resize',startX:pt.x,startY:pt.y,
+                origScale:elState[selectedEl].scale,
+                origDist:Math.max(30,Math.hypot(pt.x-b.x,pt.y-b.y)),bx:b.x,by:b.y};
+        canvas.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        return;
+      }
+    }
+    var id=hitTest(pt.x,pt.y);
+    if(id){
+      selectElement(id,false);
+      dragEl={id:id,mode:'move',startX:pt.x,startY:pt.y,
+              origDx:elState[id].dx,origDy:elState[id].dy,moved:false};
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }else{
+      closeProps();
+    }
+  });
+  canvas.addEventListener('pointermove',function(e){
+    var pt=canvasPoint(e);
+    if(dragEl){
+      var st=elState[dragEl.id];
+      if(dragEl.mode==='move'){
+        var ndx=dragEl.origDx+(pt.x-dragEl.startX)/canvas.width;
+        var ndy=dragEl.origDy+(pt.y-dragEl.startY)/canvas.height;
+        if(Math.abs(pt.x-dragEl.startX)>4 || Math.abs(pt.y-dragEl.startY)>4) dragEl.moved=true;
+        st.dx=Math.max(-0.85,Math.min(0.85,ndx));
+        st.dy=Math.max(-0.85,Math.min(0.85,ndy));
+      }else{
+        var dist=Math.max(20,Math.hypot(pt.x-dragEl.bx,pt.y-dragEl.by));
+        st.scale=Math.max(0.35,Math.min(2.6,dragEl.origScale*dist/dragEl.origDist));
+        $('propSize').value=Math.round(st.scale*100);
+        $('propSizeVal').textContent=Math.round(st.scale*100)+'%';
+      }
+      return;
+    }
+    if(exporting){ hoverEl=null; return; }
+    hoverEl=hitTest(pt.x,pt.y);
+    canvas.style.cursor=hoverEl?'move':'default';
+    canvas.title=hoverEl?(elBounds[hoverEl].label+' — ক্লিক করে এডিট করুন, টেনে সরান'):'';
+  });
+  function endDrag(){
+    if(dragEl && dragEl.moved){
+      setStatus(EL_CFG[dragEl.id].label+' সরানো হয়েছে। আগের জায়গায় ফেরাতে এডিট প্যানেলে “আগের জায়গায় ফেরান” চাপুন।');
+    }
+    dragEl=null;
+  }
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('pointerleave',function(){ hoverEl=null; });
+
+  /* inline text editing on double-click */
+  var inlineEl=null;
+  function commitInline(){
+    var inp=$('inlineEdit');
+    if(inp.hidden || !inlineEl) return;
+    EL_CFG[inlineEl].setText(inp.value);
+    inp.hidden=true; inlineEl=null;
+  }
+  canvas.addEventListener('dblclick',function(e){
+    if(exporting) return;
+    var pt=canvasPoint(e);
+    var id=hitTest(pt.x,pt.y);
+    if(!id || EL_CFG[id].readonly) return;
+    selectElement(id,false);
+    inlineEl=id;
+    var inp=$('inlineEdit'), b=elBounds[id];
+    var stageRect=$('stage').getBoundingClientRect();
+    var x=pt.rect.left-stageRect.left+b.x/canvas.width*pt.rect.width;
+    var y=pt.rect.top-stageRect.top+b.y/canvas.height*pt.rect.height;
+    inp.value=EL_CFG[id].getText();
+    inp.style.left=Math.max(8,Math.min(stageRect.width-220,x))+'px';
+    inp.style.top=Math.max(8,y-6)+'px';
+    inp.style.width=Math.max(200,Math.min(stageRect.width-24,b.w/canvas.width*pt.rect.width))+'px';
+    inp.hidden=false;
+    inp.focus(); inp.select();
+  });
+  $('inlineEdit').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){ e.preventDefault(); commitInline(); }
+    else if(e.key==='Escape'){ this.hidden=true; inlineEl=null; }
+  });
+  $('inlineEdit').addEventListener('blur',commitInline);
+  $('inlineEdit').addEventListener('input',function(){
+    if(inlineEl) EL_CFG[inlineEl].setText(this.value);
+  });
+
+  /* timeline clips: click select + seek, drag move, dblclick edit */
+  function wireClip(clipId,elId){
+    var clip=$(clipId);
+    clip.addEventListener('pointerdown',function(e){
+      if(exporting) return;
+      if(e.target.classList && e.target.classList.contains('handle')) return;
+      e.preventDefault();
+      var effectiveEl=(elId==='headline' && audioNewsOn)?'title':elId;
+      selectElement(effectiveEl,false);
+      var startX=e.clientX, moved=false;
+      var r0=trimRange(), len=r0[1]-r0[0], d=duration();
+      var origEndDur=Number($('anEndDur').value)||8;
+      var innerW=$('tlInner').clientWidth||1;
+      function move(ev){
+        var dxPx=ev.clientX-startX;
+        if(Math.abs(dxPx)>4) moved=true;
+        if(!moved) return;
+        var dt=dxPx/innerW*d;
+        if(audioNewsOn && (clipId==='tlTextClip' || clipId==='tlVideoClip')){
+          var ed=Math.max(2,Math.min(60,origEndDur-dt));
+          $('anEndDur').value=ed;
+          $('anEndDur').dispatchEvent(new Event('input'));
+        }else{
+          var ns=Math.max(0,Math.min(d-len,r0[0]+dt));
+          $('nvTrimStart').value=ns;
+          $('nvTrimEnd').value=ns+len;
+          updateTrimLabels();
+        }
+      }
+      function up(ev){
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',up);
+        if(!moved) seekFromEvent(ev);
+        else setStatus(audioNewsOn && clipId!=='tlAudioClip'
+          ? 'সিকোয়েন্স বদলানো হয়েছে — টাইটেল+ছবি ও শেষের ভিডিওর সময় ঠিক করা হয়েছে।'
+          : 'ক্লিপ সরানো হয়েছে — ডাউনলোড হবে '+fmt(Number($('nvTrimStart').value))+' থেকে '+fmt(Number($('nvTrimEnd').value))+' পর্যন্ত।');
+      }
+      window.addEventListener('pointermove',move);
+      window.addEventListener('pointerup',up);
+    });
+    clip.addEventListener('dblclick',function(){
+      var effectiveEl=(elId==='headline' && audioNewsOn)?'title':elId;
+      selectElement(effectiveEl,true);
+    });
+  }
+
   /* ----- export / download ----- */
   var recorder=null, chunks=[], exportMime='', resultUrl=null;
   function pickMime(){
     if(!window.MediaRecorder) return '';
-    var list=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4',
-              'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    var list=['video/mp4;codecs="avc1.640028,mp4a.40.2"',
+              'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+              'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus',
+              'video/mp4','video/webm'];
     for(var i=0;i<list.length;i++){
       if(MediaRecorder.isTypeSupported(list[i])) return list[i];
     }
@@ -1677,7 +2831,7 @@
     if(!exporting) return;
     discardExport=!!discard;
     exporting=false; demoPlaying=false;
-    try{ video.pause(); }catch(e){}
+    try{ video.pause(); voice.pause(); }catch(e){}
     if(recorder && recorder.state!=='inactive') recorder.stop();
     $('nvProgress').hidden=true;
     var btn=$('nvExport');
@@ -1687,32 +2841,44 @@
   }
   $('nvExport').addEventListener('click',function(){
     if(exporting){ stopExport(true); setStatus('এক্সপোর্ট বাতিল করা হয়েছে।'); return; }
+    if(audioNewsOn && !hasVoice){
+      openPane('paneAudioNews');
+      setStatus('আগে পুরো নিউজের ভয়েস অডিও আপলোড করুন — তাহলেই অডিও সংবাদ ডাউনলোড হবে।');
+      return;
+    }
     /* stock/demo mode exports the animated background + text + waveform */
     if(!canvas.captureStream || !window.MediaRecorder){
       setStatus('দুঃখিত, এই ব্রাউজারে ভিডিও এক্সপোর্ট চলবে না। Chrome বা Edge ব্রাউজারে চেষ্টা করুন।');
       return;
     }
-    if(hasVideo) ensureAudio();
+    if(hasVideo || hasVoice) ensureAudio();
     var start=Number($('nvTrimStart').value)||0;
     var end=Number($('nvTrimEnd').value)||duration();
     if(end-start<0.3){ setStatus('ভিডিওর অংশটি খুব ছোট — শেষের সময়টা বাড়িয়ে নিন।'); return; }
     var stream=canvas.captureStream(30);
     var audioTracks=[];
-    if(hasVideo && streamDest) audioTracks=streamDest.stream.getAudioTracks();
-    if(hasVideo && !audioTracks.length && video.captureStream){
-      try{ audioTracks=video.captureStream().getAudioTracks(); }catch(e){}
+    if(streamDest) audioTracks=streamDest.stream.getAudioTracks();
+    if(!audioTracks.length){
+      var srcEl=masterIsVoice()?voice:(hasVideo?video:null);
+      if(srcEl && srcEl.captureStream){
+        try{ audioTracks=srcEl.captureStream().getAudioTracks(); }catch(e){}
+      }
     }
+    exportHadAudio=audioTracks.length>0;
     audioTracks.forEach(function(t){ stream.addTrack(t); });
     exportMime=pickMime();
     chunks=[]; discardExport=false;
     try{
+      var px=canvas.width*canvas.height;
+      var vbr=px>=1900000?14000000:px>=900000?10000000:8000000;
       recorder=new MediaRecorder(stream, exportMime?
-        {mimeType:exportMime,videoBitsPerSecond:8000000,audioBitsPerSecond:160000}:
-        {videoBitsPerSecond:8000000});
+        {mimeType:exportMime,videoBitsPerSecond:vbr,audioBitsPerSecond:192000}:
+        {videoBitsPerSecond:vbr,audioBitsPerSecond:192000});
     }catch(e){
       setStatus('এক্সপোর্ট শুরু করা যাচ্ছে না। অন্য ব্রাউজারে (Chrome/Edge) চেষ্টা করুন।');
       return;
     }
+    if(recorder.mimeType) exportMime=recorder.mimeType;
     recorder.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
     recorder.onstop=function(){
       if(discardExport || !chunks.length) return;
@@ -1725,22 +2891,33 @@
       var dl=$('nvDownload');
       dl.href=resultUrl; dl.download=name+'.'+ext;
       $('nvResultVideo').src=resultUrl;
-      $('nvResultInfo').textContent=ext.toUpperCase()+' ফাইল · '+(blob.size/1048576).toFixed(1)+' MB · '+canvas.width+'×'+canvas.height;
+      $('nvResultInfo').textContent=
+        (ext==='mp4'?'MP4 (HD) ফাইল':'WebM ফাইল — এই ব্রাউজারে MP4 তৈরি করা যায় না বলে WebM হয়েছে')+
+        ' · '+(blob.size/1048576).toFixed(1)+' MB · '+canvas.width+'×'+canvas.height+
+        (exportHadAudio?' · অডিওসহ':' · অডিও ছাড়া');
       $('nvResult').hidden=false;
       setStatus('ভিডিও তৈরি! “ভিডিওটি সেভ করুন” বাটনে চাপ দিয়ে ডাউনলোড করুন।');
     };
     exporting=true;
+    selectedEl=null; hoverEl=null; selectClip(null);
     $('nvResult').hidden=true;
     $('nvProgress').hidden=false;
     $('nvProgressBar').style.width='0%';
     $('nvExport').textContent='✕ এক্সপোর্ট বাতিল';
     setStatus('এক্সপোর্ট চলছে — শেষ পর্যন্ত চলবে (রিয়েল-টাইম)। ট্যাবটি সামনে রাখুন।');
-    if(hasVideo) video.pause(); else demoPlaying=false;
+    try{ video.pause(); voice.pause(); }catch(e){} demoPlaying=false;
     var began=false;
     function begin(){
       if(began) return; began=true;
       try{ recorder.start(250); }catch(e){}
-      if(hasVideo){
+      if(masterIsVoice()){
+        voice.playbackRate=Number($('nvSpeed').value)||1;
+        var prv2=voice.play();
+        if(prv2 && prv2.catch) prv2.catch(function(){
+          stopExport(true);
+          setStatus('ভয়েস অডিও চালানো যাচ্ছে না বলে এক্সপোর্ট থেমে গেছে। আবার চেষ্টা করুন।');
+        });
+      } else if(hasVideo && !audioNewsOn){
         video.playbackRate=Number($('nvSpeed').value)||1;
         var pr=video.play();
         if(pr && pr.catch) pr.catch(function(){
@@ -1751,7 +2928,17 @@
         demoTime=start; demoPlaying=true; setPlayIcon(true);
       }
     }
-    if(!hasVideo){ begin(); }
+    if(masterIsVoice()){
+      if(Math.abs(voice.currentTime-start)<0.05){ begin(); }
+      else{
+        voice.addEventListener('seeked',function h(){
+          voice.removeEventListener('seeked',h); begin();
+        });
+        voice.currentTime=start;
+        setTimeout(begin,1200);
+      }
+    }
+    else if(!hasVideo || audioNewsOn){ begin(); }
     else if(Math.abs(video.currentTime-start)<0.05){ begin(); }
     else{
       video.addEventListener('seeked',function h(){
@@ -1761,7 +2948,7 @@
       setTimeout(begin,1200);
     }
   });
-  video.addEventListener('ended',function(){ if(exporting) stopExport(false); });
+  video.addEventListener('ended',function(){ if(exporting && !audioNewsOn) stopExport(false); });
   $('nvResultClose').addEventListener('click',function(){ $('nvResult').hidden=true; });
 
   /* ----- thumbnail ----- */
@@ -1792,7 +2979,11 @@
       backgroundMode:bgMode, dreamyBackground:bgMode==='dreamy'?DREAMY[dreamyIndex].name:null,
       waveform:vizOn?{type:vizType,palette:vizPalette,color:vizColorOverride,
         size:Number($('nvVizSize').value),position:$('nvVizPos').value}:null,
-      overlay:overlayFx?{name:overlayFx.name,opacity:Number($('nvOverlayOpacity').value)}:null
+      overlay:overlayFx?{name:overlayFx.name,opacity:Number($('nvOverlayOpacity').value)}:null,
+      audioNews:{on:audioNewsOn,voice:voiceName||null,hasImage:!!newsImg,
+        title:$('anTitle').value,scrollText:$('anScrollText').value,
+        endVideo:hasVideo?fileName:null,endVideoOn:endVideoOn,
+        endVideoSeconds:Number($('anEndDur').value)}
     };
     var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
     var a=document.createElement('a');
