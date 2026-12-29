@@ -3,651 +3,464 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>নিউজ ভিডিও এডিটর — এডিট করে ডাউনলোড করুন</title>
+<title>নিউজ ভিডিও এডিটর</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
-  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-  :root{
-    --bg:#eef0f4; --surface:#ffffff; --surface2:#e6e9f0; --ink:#161a22; --muted:#5b6373;
-    --line:#d7dce6; --accent:#e4572e; --accent-ink:#ffffff; --teal:#0e7c86; --gold:#b7791f;
-    --violet:#6c4bd8; --green:#1d7a4f;
-    --editor:#171b24; --editor2:#202633; --editor-line:#333c4f; --editor-ink:#e8ecf4; --editor-muted:#93a0b8;
-    --radius:16px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d1017; --surface:#161b26; --surface2:#1e2534; --ink:#edf0f7; --muted:#9aa5ba;
-      --line:#2a3247; --accent:#ff6b3d; --teal:#2bb3c0; --gold:#e0a83e; --violet:#9a7fff; --green:#3ecf8e;
-      --editor:#11151f; --editor2:#1a2030; --editor-line:#2c3549;
-    }
-  }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.65}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-  h1,h2,h3{line-height:1.25;margin:0}
-  p{margin:0}
+  html,body{height:100%}
+  body{margin:0;background:#0a0f24;color:#e8ebf8;font-family:"Hind Siliguri",system-ui,sans-serif;overflow:hidden}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
   .mono{font-family:"JetBrains Mono",monospace}
+  :root{
+    --bg:#0a0f24; --panel:#121a3d; --panel2:#182150; --panel3:#1e2960;
+    --line:#26306b; --ink:#eef0fc; --muted:#9aa3cf; --accent:#6d5cff; --accent2:#4f7cff;
+    --red:#e8262d; --orange:#f59e0b; --teal:#14b8a6;
+  }
+  .app{display:grid;height:100dvh;grid-template-rows:54px minmax(0,1fr) 196px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 
-  /* ---------- hero / editor mock ---------- */
-  .hero{padding:44px 0 8px}
-  .hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:700;max-width:18ch}
-  .hero h1 .hl{color:var(--accent)}
-  .hero .lede{margin-top:14px;font-size:clamp(16px,2.2vw,19px);color:var(--muted);max-width:62ch}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);
-    background:var(--surface);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;min-height:44px}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  .btn:hover{filter:brightness(1.05)}
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;padding:0 14px;background:#0d1330;border-bottom:1px solid var(--line);min-width:0}
+  .logo{width:32px;height:32px;flex:none;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;color:#fff}
+  .logo svg{width:18px;height:18px}
+  .proj{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink);
+    font-weight:600;font-size:15px;padding:6px 9px;min-width:0;width:190px}
+  .proj:hover,.proj:focus{border-color:var(--line);background:var(--panel);outline:none}
+  .topbar .spacer{flex:1}
+  .topbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:9px;min-height:38px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap}
+  .topbtn:hover{background:var(--panel3)}
+  .topbtn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;padding:8px 20px}
+  .topbtn.primary:disabled{opacity:.65;cursor:wait}
 
-  .editor{margin-top:34px;background:var(--editor);border:1px solid var(--editor-line);border-radius:20px;overflow:hidden;color:var(--editor-ink);
-    box-shadow:0 24px 60px rgba(10,14,24,.28)}
-  .editor-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--editor-line);flex-wrap:wrap}
-  .dots{display:flex;gap:7px}
-  .dots i{width:11px;height:11px;border-radius:50%;display:block}
-  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
-  .editor-bar .proj{font-weight:600;font-size:15px}
-  .editor-bar .tc{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:14px;color:#ffd166}
-  .preview{position:relative;height:210px;background:
-    radial-gradient(120% 160% at 18% 0%, #35507a 0%, transparent 55%),
-    radial-gradient(120% 160% at 85% 100%, #7a3a2e 0%, transparent 55%),
-    linear-gradient(135deg,#1c2a44,#2c1e33 60%,#40241c)}
-  .preview .scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
-  .preview .scene b{font-size:clamp(20px,3.6vw,30px);display:block}
-  .preview .scene span{color:#c7d2e8;font-size:14px}
-  .preview .safe{position:absolute;inset:14px;border:1px dashed rgba(255,255,255,.35);border-radius:8px;pointer-events:none}
-  .transport{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--editor-line)}
-  .tbtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--editor-line);background:var(--editor2);color:var(--editor-ink);
-    display:grid;place-items:center;cursor:pointer;font-size:15px}
-  .tbtn.play{background:var(--accent);border-color:var(--accent);color:#fff;width:48px}
-  .transport .hint{color:var(--editor-muted);font-size:13px;margin-left:4px}
-  .timeline{position:relative;padding:14px 16px 18px;overflow:hidden}
-  .ruler{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--editor-muted);
-    padding-left:52px;margin-bottom:8px}
-  .track{display:flex;align-items:center;gap:10px;margin-top:7px}
-  .track .tlabel{width:42px;flex:none;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--editor-muted);text-align:right}
-  .lane{position:relative;flex:1;height:38px;background:var(--editor2);border-radius:8px}
-  .lane.audio{height:30px}
-  .clip{position:absolute;top:4px;bottom:4px;border-radius:6px;padding:0 9px;display:flex;align-items:center;
-    font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
-  .clip.c1{background:linear-gradient(90deg,#2f6fd0,#3d8bdb)}
-  .clip.c2{background:linear-gradient(90deg,#6c4bd8,#8a63e8)}
-  .clip.c3{background:linear-gradient(90deg,#0e7c86,#14a3b0)}
-  .clip.c4{background:linear-gradient(90deg,#c2410c,#e4572e)}
-  .clip.wave{background:repeating-linear-gradient(90deg,#1d7a4f 0 3px,#145c3a 3px 7px);color:transparent}
-  .playhead{position:absolute;top:34px;bottom:12px;left:calc(16px + 52px);width:2px;background:#ffd166;z-index:3;pointer-events:none}
-  .playhead::before{content:"";position:absolute;top:-2px;left:-6px;border:7px solid transparent;border-top:9px solid #ffd166}
-  @keyframes sweep{from{left:calc(16px + 52px)}to{left:calc(100% - 18px)}}
-  .playing .playhead{animation:sweep 14s linear infinite}
-  @media (prefers-reduced-motion: reduce){.playing .playhead{animation:none} html{scroll-behavior:auto}}
+  /* ---------- main area ---------- */
+  .main{display:grid;grid-template-columns:66px 302px minmax(0,1fr);min-height:0}
+  .rail{background:#0d1330;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;
+    padding:8px 6px;gap:2px;overflow-y:auto}
+  .rail button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border:0;border-radius:10px;
+    background:transparent;color:var(--muted);font-size:11px;font-weight:600;min-height:52px}
+  .rail button svg{width:20px;height:20px}
+  .rail button:hover{color:var(--ink);background:var(--panel)}
+  .rail button[aria-pressed="true"]{color:#fff;background:var(--panel3)}
 
-  /* ---------- sections ---------- */
-  section{padding:52px 0 6px}
-  .sec-head{max-width:70ch}
-  .sec-head h2{font-size:clamp(24px,3.8vw,34px);font-weight:700}
-  .sec-head p{color:var(--muted);margin-top:8px}
+  .panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px;min-height:0}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
+  .pane{display:none}
+  .pane.active{display:block}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1330;border:1px solid var(--line);
+    border-radius:11px;padding:4px;margin-bottom:14px}
+  .tabs button{border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;padding:8px;min-height:38px}
+  .tabs button[aria-pressed="true"]{background:var(--panel3);color:#fff}
+  .stock-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .stock{border:2px solid transparent;border-radius:11px;overflow:hidden;padding:0;background:#000;text-align:left;min-height:0}
+  .stock .thumb{display:block;height:64px}
+  .stock span.lbl{display:block;padding:5px 8px;font-size:12px;font-weight:600;color:var(--ink);background:var(--panel2)}
+  .stock[aria-pressed="true"]{border-color:var(--accent)}
+  .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:24px 14px;text-align:center;
+    cursor:pointer;background:#0d1330}
+  .drop:hover,.drop.drag{border-color:var(--accent)}
+  .drop b{display:block;font-size:17px}
+  .drop small{display:block;color:var(--muted);margin-top:3px;font-size:13px}
+  .fileinfo{display:block;margin-top:9px;font-size:13px;font-weight:600;color:#5eead4;word-break:break-all}
+  .field{display:block;font-weight:600;font-size:14px;margin:0 0 14px}
+  .field input[type="text"],.field textarea,.field select{display:block;width:100%;margin-top:6px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:10px;background:#0d1330;color:var(--ink);font-weight:500;font-size:15px}
+  .field textarea{resize:vertical;line-height:1.5}
+  .field input[type="range"]{display:block;width:100%;margin-top:2px;accent-color:var(--accent);height:34px}
+  .field .mono{color:#a5b4fc;font-size:13px}
+  .label{display:block;font-weight:600;font-size:14px;margin:18px 0 9px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .seg.two{grid-template-columns:1fr 1fr}
+  .seg button{padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:#0d1330;color:var(--ink);
+    font-weight:700;font-size:15px;line-height:1.3;min-height:44px}
+  .seg button span{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .seg button[aria-pressed="true"] span{color:#e0e7ff}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#0d1330;color:var(--ink);
+    font-weight:600;font-size:14px;min-height:40px}
+  .chips button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+  .chips.toggles button{opacity:.45}
+  .chips.toggles button[aria-pressed="true"]{opacity:1;background:var(--panel3);border-color:var(--accent)}
+  .swatches{display:flex;gap:10px}
+  .swatches button{width:42px;height:42px;border-radius:50%;background:var(--sw);border:3px solid transparent;min-height:42px}
+  .swatches button[aria-pressed="true"]{border-color:#fff}
+  .widebtn{display:block;width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:11px;background:#0d1330;
+    color:var(--ink);font-weight:600;text-align:center;cursor:pointer;min-height:46px;margin-bottom:10px}
+  .widebtn:hover{border-color:var(--accent)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  .smallbtn{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#0d1330;color:var(--ink);
+    font-weight:600;font-size:13.5px;min-height:40px}
+  .smallbtn:hover{border-color:var(--accent)}
+  .note{color:var(--muted);font-size:13px;line-height:1.55;margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 
-  /* finder */
-  .finder{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
-  .q{margin-bottom:20px}
-  .q h3{font-size:17px;margin-bottom:10px}
-  .q h3 .n{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:14px;margin-right:6px}
-  .opts{display:flex;flex-wrap:wrap;gap:9px}
-  .opt{padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
-    font:inherit;font-weight:500;cursor:pointer;min-height:44px}
-  .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .result{margin-top:6px;border-top:1px dashed var(--line);padding-top:20px;display:none}
-  .result.show{display:block}
-  .result .pick{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-  .badge{flex:none;width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff;
-    font-family:"JetBrains Mono",monospace;font-weight:700;font-size:19px}
-  .result h3{font-size:23px}
-  .result .why{color:var(--muted);max-width:64ch;margin-top:4px}
-  .result .alt{margin-top:12px;font-size:15px}
-  .result .alt b{color:var(--teal)}
+  /* ---------- preview ---------- */
+  .stage{position:relative;background:radial-gradient(90% 90% at 50% 40%,#1a2560 0%,#0a0f24 75%);
+    display:grid;place-items:center;padding:20px;min-width:0;min-height:0;overflow:hidden}
+  .screen{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:0}
+  .screen canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;background:#000;
+    border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .status{position:absolute;left:14px;bottom:12px;max-width:min(430px,calc(100% - 28px));background:rgba(10,14,36,.88);
+    border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12.5px;line-height:1.5;color:#dbe2ff;pointer-events:none}
+  .progress{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:min(480px,calc(100% - 40px));
+    background:rgba(10,14,36,.92);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+  .progress .track{height:9px;border-radius:99px;background:var(--panel3);overflow:hidden}
+  .progress .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .25s}
+  .progress span{display:block;margin-top:7px;font-size:13.5px;font-weight:600;color:#c7d2fe;text-align:center}
 
-  /* filters + cards */
-  .filters{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
-  .fbtn{padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);
-    font:inherit;font-weight:600;cursor:pointer;min-height:42px}
-  .fbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:16px;margin-top:20px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px}
-  .card[hidden]{display:none}
-  .card-top{display:flex;align-items:center;gap:12px}
-  .card .badge{width:46px;height:46px;border-radius:12px;font-size:16px}
-  .card h3{font-size:19px}
-  .card .maker{color:var(--muted);font-size:13px;line-height:1.4}
-  .tags{display:flex;flex-wrap:wrap;gap:6px}
-  .tag{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
-  .tag.free{background:color-mix(in srgb,var(--green) 16%, transparent);color:var(--green)}
-  .tag.paid{background:color-mix(in srgb,var(--gold) 18%, transparent);color:var(--gold)}
-  .card p{color:var(--muted);font-size:15px;flex:1}
-  .card .best{font-size:14.5px;border-top:1px dashed var(--line);padding-top:10px}
-  .card .best b{color:var(--teal)}
-  .meters{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
-  .meter{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:8px}
-  .bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  /* result modal */
+  .modal{position:fixed;inset:0;background:rgba(4,6,20,.82);display:grid;place-items:center;padding:18px;z-index:50}
+  .modal[hidden]{display:none}
+  .modal-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;
+    width:min(680px,100%);max-height:calc(100dvh - 36px);overflow-y:auto}
+  .modal-card h2{margin:0 0 14px;font-size:21px}
+  .modal-card video{width:100%;max-height:52vh;background:#000;border-radius:12px;display:block}
+  .modal-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+  .dl{flex:1;min-width:220px;text-align:center;padding:14px 20px;border-radius:12px;text-decoration:none;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-weight:700;font-size:16.5px}
 
-  /* roadmap */
-  .road{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}
-  .week{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-  .week .wk{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.06em}
-  .week h3{font-size:18px;margin:6px 0 8px}
-  .week ul{margin:0;padding-left:19px;color:var(--muted);font-size:15px}
-  .week li{margin:4px 0}
-  .week .goal{margin-top:12px;font-size:14px;background:var(--surface2);border-radius:10px;padding:9px 12px}
+  /* ---------- timeline ---------- */
+  .timeline{background:#0d1330;border-top:1px solid var(--line);display:grid;grid-template-rows:42px minmax(0,1fr);min-height:0}
+  .tl-tools{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);min-width:0}
+  .tbtn{width:34px;height:34px;flex:none;border-radius:8px;border:1px solid transparent;background:transparent;
+    color:var(--muted);display:grid;place-items:center;min-height:34px}
+  .tbtn:hover{background:var(--panel2);color:#fff}
+  .tbtn svg{width:17px;height:17px}
+  .tbtn.play{width:42px;background:var(--accent);color:#fff;border-radius:9px}
+  .tbtn.play:hover{background:var(--accent2)}
+  .tl-time{font-size:13px;color:#c7d2fe;white-space:nowrap;margin:0 4px}
+  .tl-tools .spacer{flex:1}
+  .zoom{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+  .zoom input{width:110px;accent-color:var(--accent);height:32px}
+  .tl-body{display:grid;grid-template-columns:46px minmax(0,1fr);min-height:0}
+  .tl-labels{display:grid;grid-template-rows:22px 34px 52px 34px;padding:6px 0 8px}
+  .tl-labels span{display:flex;align-items:center;justify-content:center;color:var(--muted);
+    font-family:"JetBrains Mono",monospace;font-size:11.5px}
+  .tl-scroll{overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-color:var(--panel3) transparent}
+  .tl-inner{position:relative;min-width:100%;height:100%;padding:6px 0 8px;display:grid;
+    grid-template-rows:22px 34px 52px 34px;row-gap:0}
+  .ruler{position:relative;border-bottom:1px solid var(--line);cursor:pointer}
+  .ruler i{position:absolute;top:0;width:1px;height:7px;background:#3b478a}
+  .ruler b{position:absolute;top:8px;transform:translateX(3px);font-family:"JetBrains Mono",monospace;
+    font-size:10.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .lane{position:relative;background:rgba(24,33,80,.55);border-bottom:1px solid rgba(38,48,107,.6)}
+  .clip{position:absolute;top:4px;bottom:4px;border-radius:7px;overflow:hidden;display:flex;align-items:center;
+    padding:0 10px;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;min-width:26px}
+  .clip.text{background:linear-gradient(90deg,#3b82f6,#2563eb)}
+  .clip.video{background:#123a5c;padding:0;cursor:pointer}
+  .clip.video .strip{position:absolute;inset:0;display:flex}
+  .clip.video .strip img{flex:1;min-width:0;height:100%;object-fit:cover;opacity:.92}
+  .clip.video .vlabel{position:relative;z-index:2;background:rgba(6,10,30,.72);border-radius:5px;
+    padding:2px 8px;margin-left:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
+  .clip.audio{background:linear-gradient(90deg,#b45309,#f59e0b);padding:0}
+  .clip.audio canvas{width:100%;height:100%;display:block}
+  .clip.audio .alabel{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;
+    background:rgba(0,0,0,.5);padding:1px 7px;border-radius:5px}
+  .handle{position:absolute;top:0;bottom:0;width:14px;z-index:4;cursor:ew-resize;touch-action:none}
+  .handle::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:4px;height:18px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .handle.l{left:0}.handle.r{right:0}
+  .playhead{position:absolute;top:2px;bottom:4px;width:2px;background:#f43f5e;z-index:6;pointer-events:none}
+  .playhead::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #f43f5e}
 
-  /* export tabs */
-  .tabs{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
-  .panel{margin-top:16px;background:var(--editor);color:var(--editor-ink);border:1px solid var(--editor-line);
-    border-radius:var(--radius);padding:22px}
-  .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-  .spec div{background:var(--editor2);border:1px solid var(--editor-line);border-radius:12px;padding:14px}
-  .spec .k{font-size:12.5px;color:var(--editor-muted);font-weight:600}
-  .spec .v{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:700;margin-top:3px}
-  .panel .note{margin-top:14px;color:var(--editor-muted);font-size:14.5px}
-
-  /* workflow + shortcuts */
-  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:24px}
-  @media (max-width:760px){.cols{grid-template-columns:1fr}}
-  .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-  .box h3{font-size:19px;margin-bottom:14px}
-  .steps{list-style:none;margin:0;padding:0;counter-reset:st}
-  .steps li{counter-increment:st;display:flex;gap:13px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .steps li:last-child{border-bottom:0}
-  .steps li::before{content:counter(st);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);
-    color:#fff;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px;display:grid;place-items:center;margin-top:2px}
-  .steps b{display:block}
-  .steps span{color:var(--muted);font-size:14.5px}
-  .keys{width:100%;border-collapse:collapse;font-size:15px}
-  .keys td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-  .keys tr:last-child td{border-bottom:0}
-  .keys td:last-child{text-align:right;white-space:nowrap}
-  kbd{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface2);border:1px solid var(--line);
-    border-bottom-width:2.5px;border-radius:6px;padding:2px 8px}
-
-  /* faq */
-  .faq{margin-top:22px;display:grid;gap:12px}
-  details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 20px}
-  summary{cursor:pointer;font-weight:600;font-size:16.5px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:20px;flex:none}
-  details[open] summary::after{content:"–"}
-  details p{color:var(--muted);padding:0 0 16px;max-width:72ch}
-
-  footer{margin:64px 0 0;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14.5px}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-
-  /* ---------- news video editor ---------- */
-  .nv-steps{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:20px 0 0;padding:0}
-  .nv-steps li{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
-    border-radius:999px;padding:7px 16px 7px 8px;font-weight:600;font-size:15px}
-  .nv-steps b{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;
-    font-family:"JetBrains Mono",monospace;font-size:14px}
-  .nv-studio{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:18px;margin-top:26px;align-items:start}
-  @media (max-width:900px){.nv-studio{grid-template-columns:minmax(0,1fr)}}
-  .nv-stage{position:sticky;top:10px;z-index:6;background:var(--editor);border:1px solid var(--editor-line);
-    border-radius:20px;padding:14px;color:var(--editor-ink);box-shadow:0 24px 60px rgba(10,14,24,.28)}
-  .nv-screen{background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center}
-  .nv-screen canvas{width:100%;height:auto;max-height:62vh;object-fit:contain;display:block}
-  .nv-transport{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .nv-play{flex:none;width:52px;height:44px;border-radius:12px;border:0;background:var(--accent);color:#fff;
-    font-size:18px;cursor:pointer}
-  .nv-iconbtn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--editor-line);
-    background:var(--editor2);color:var(--editor-ink);font-size:17px;cursor:pointer}
-  .nv-transport input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:36px}
-  .nv-time{flex:none;font-size:13.5px;color:#ffd166}
-  .nv-status{margin-top:10px;font-size:14.5px;color:var(--editor-muted);min-height:1.5em}
-  .nv-progress{margin-top:12px}
-  .nv-progress-track{height:10px;border-radius:99px;background:var(--editor2);overflow:hidden}
-  .nv-progress-track i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
-  .nv-progress span{display:block;margin-top:7px;font-size:14px;color:#ffd166;font-weight:600}
-
-  .nv-controls{display:grid;gap:16px;min-width:0}
-  .nv-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-  .nv-group h2{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:16px}
-  .nv-n{width:30px;height:30px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);
-    display:grid;place-items:center;font-size:15px}
-  .nv-drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;
-    cursor:pointer;background:var(--surface2)}
-  .nv-drop:hover,.nv-drop.drag{border-color:var(--accent)}
-  .nv-drop-big{display:block;font-size:19px;font-weight:700}
-  .nv-drop-small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
-  .nv-fileinfo{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--teal);word-break:break-all}
-  .nv-row{margin-top:16px}
-  .nv-label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
-  .nv-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .nv-seg2{grid-template-columns:repeat(2,1fr)}
-  @media (max-width:520px){.nv-seg{grid-template-columns:repeat(2,1fr)}}
-  .nv-seg button{padding:9px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);
-    color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;line-height:1.3}
-  .nv-seg button span{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-  .nv-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .nv-seg button[aria-pressed="true"] span{color:var(--bg);opacity:.75}
-  .nv-templates{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-  .nv-templates button,.nv-toggles button{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);
-    background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
-  .nv-templates button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-  .nv-toggles{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-  .nv-toggles button{opacity:.45}
-  .nv-toggles button[aria-pressed="true"]{opacity:1;background:var(--surface2);border-color:var(--teal);color:var(--ink)}
-  .nv-field{display:block;font-weight:600;font-size:15px;margin-bottom:13px}
-  .nv-field input[type="text"],.nv-field textarea,.nv-field select{display:block;width:100%;margin-top:6px;
-    padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);
-    font:inherit;font-weight:500;font-size:16px}
-  .nv-field textarea{resize:vertical;line-height:1.5}
-  .nv-field input[type="range"]{display:block;width:100%;margin-top:4px;accent-color:var(--accent);height:36px}
-  .nv-field .mono{color:var(--accent);font-size:14px}
-  .nv-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media (max-width:520px){.nv-grid2{grid-template-columns:1fr}}
-  .nv-swatches{display:flex;gap:10px}
-  .nv-swatches button{width:46px;height:46px;border-radius:50%;background:var(--sw);border:3px solid transparent;cursor:pointer}
-  .nv-swatches button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
-  .nv-logo-btn{display:block;margin-top:16px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;
-    text-align:center;font-weight:600;cursor:pointer;background:var(--surface)}
-  .nv-logo-btn:hover{border-color:var(--teal)}
-  .nv-trim{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media (max-width:520px){.nv-trim{grid-template-columns:1fr}}
-  .nv-btnrow{display:flex;flex-wrap:wrap;gap:8px}
-  .nv-smallbtn{padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);
-    color:var(--ink);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
-  .nv-smallbtn:hover{border-color:var(--teal)}
-  .nv-note{color:var(--muted);font-size:14px;margin-top:12px}
-  .nv-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
-  @media (max-width:520px){.nv-filters{grid-template-columns:1fr}}
-  .nv-export{display:block;width:100%;padding:16px 20px;border:0;border-radius:14px;background:var(--accent);
-    color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;min-height:56px;text-align:center;text-decoration:none}
-  .nv-export:hover{filter:brightness(1.07)}
-  .nv-export:disabled{opacity:.65;cursor:wait}
-  .nv-thumb{margin-top:10px}
-  .nv-result{margin-top:22px;background:var(--surface);border:2px solid var(--green);border-radius:var(--radius);padding:22px}
-  .nv-result h2{font-size:22px;margin-bottom:14px}
-  .nv-result video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:block}
-  .nv-result-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px}
-  .nv-result-row .nv-dl{width:auto;flex:1;min-width:230px}
-  .nv-guide-link{margin-top:22px;color:var(--muted)}
-  .nv-guide-link a{color:var(--teal);font-weight:700}
+  @media (max-width:860px){
+    .app{grid-template-rows:52px minmax(0,1fr) 178px}
+    .proj{width:110px;font-size:14px}
+    .topbtn{padding:8px 11px}
+    .topbtn .hide-s{display:none}
+    .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,38dvh) 54px minmax(0,1fr)}
+    .stage{order:1;padding:12px}
+    .rail{order:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      padding:4px 6px;overflow-x:auto;overflow-y:hidden}
+    .rail button{flex:1;min-height:46px;padding:5px 2px;font-size:10.5px}
+    .panel{order:3;border-right:0;padding:14px}
+    .status{font-size:12.5px;left:8px;bottom:8px}
+    .zoom input{width:46px}
+    .tl-tools{gap:4px;padding:0 6px}
+    .tbtn{width:30px;height:32px}
+    .tbtn.play{width:38px}
+    .tl-time{font-size:11px;margin:0 2px}
+  }
 </style>
 </head>
 <body>
-<main class="wrap">
+<div class="app">
 
-  <!-- NEWS VIDEO EDITOR -->
-  <header class="hero" id="editor">
-    <h1>নিউজ ভিডিও <span class="hl">এডিট করে ডাউনলোড</span> করুন</h1>
-    <p class="lede">আপনার নিউজ ভিডিও আপলোড করুন, শিরোনাম-টিকার-লোগো বসান, তারপর ডাউনলোড করে Facebook, YouTube বা Reels-এ পোস্ট করুন। ভিডিও আপনার ব্রাউজারেই এডিট হয় — কোথাও আপলোড হয় না।</p>
-    <ol class="nv-steps">
-      <li><b>১</b> ভিডিও আপলোড</li>
-      <li><b>২</b> লেখা ও ডিজাইন</li>
-      <li><b>৩</b> ডাউনলোড</li>
-    </ol>
-
-    <div class="nv-studio">
-      <!-- preview stage -->
-      <div class="nv-stage">
-        <div class="nv-screen">
-          <canvas id="nvCanvas" width="1280" height="720" aria-label="ভিডিও প্রিভিউ"></canvas>
-          <video id="nvVideo" playsinline preload="metadata" hidden></video>
-        </div>
-        <div class="nv-transport">
-          <button class="nv-play" id="nvPlay" aria-label="প্লে বা পজ করুন">▶</button>
-          <input type="range" id="nvSeek" min="0" max="0" step="0.05" value="0" aria-label="ভিডিওর অবস্থান">
-          <span class="nv-time mono" id="nvTime">0:00 / 0:00</span>
-          <button class="nv-iconbtn" id="nvMute" aria-label="সাউন্ড বন্ধ বা চালু করুন" aria-pressed="false">🔊</button>
-        </div>
-        <p class="nv-status" id="nvStatus" aria-live="polite">শুরু করতে নিচে আপনার নিউজ ভিডিও আপলোড করুন। শিরোনাম আর টিকার এখনই লিখে প্রিভিউ দেখতে পারবেন।</p>
-        <div class="nv-progress" id="nvProgress" hidden>
-          <div class="nv-progress-track"><i id="nvProgressBar"></i></div>
-          <span id="nvProgressText">এক্সপোর্ট হচ্ছে…</span>
-        </div>
-      </div>
-
-      <!-- controls -->
-      <div class="nv-controls">
-        <section class="nv-group">
-          <h2><span class="nv-n">১</span> ভিডিও আপলোড করুন</h2>
-          <label class="nv-drop" id="nvDrop">
-            <input type="file" id="nvFile" accept="video/*" hidden>
-            <span class="nv-drop-big">🎬 ভিডিও বেছে নিন</span>
-            <span class="nv-drop-small">অথবা ভিডিও ফাইল এখানে টেনে ছাড়ুন (MP4, MOV, WebM)</span>
-            <span class="nv-fileinfo" id="nvFileInfo"></span>
-          </label>
-          <div class="nv-row">
-            <span class="nv-label">ভিডিওর সাইজ</span>
-            <div class="nv-seg" id="nvAspect" role="group" aria-label="ভিডিওর সাইজ">
-              <button data-aspect="16:9" aria-pressed="true">16:9<span>YouTube / Facebook</span></button>
-              <button data-aspect="9:16" aria-pressed="false">9:16<span>Reels / Shorts</span></button>
-              <button data-aspect="1:1" aria-pressed="false">1:1<span>স্কয়ার পোস্ট</span></button>
-              <button data-aspect="4:5" aria-pressed="false">4:5<span>Facebook ফিড</span></button>
-            </div>
-          </div>
-          <div class="nv-row">
-            <span class="nv-label">ফ্রেমে ভিডিও বসানো</span>
-            <div class="nv-seg nv-seg2" id="nvFit" role="group" aria-label="ফ্রেমে ভিডিও বসানো">
-              <button data-fit="blur" aria-pressed="true">পুরো ভিডিও<span>পাশে ব্লার ব্যাকগ্রাউন্ড</span></button>
-              <button data-fit="fill" aria-pressed="false">স্ক্রিন ভরে<span>ধার কেটে বড় করে</span></button>
-            </div>
-          </div>
-        </section>
-
-        <section class="nv-group">
-          <h2><span class="nv-n">২</span> সংবাদের লেখা বসান</h2>
-          <div class="nv-templates" id="nvTemplates" role="group" aria-label="নিউজ টেমপ্লেট">
-            <button data-template="breaking" aria-pressed="true">🔴 ব্রেকিং নিউজ</button>
-            <button data-template="regular" aria-pressed="false">সাধারণ সংবাদ</button>
-            <button data-template="live" aria-pressed="false">লাইভ সম্প্রচার</button>
-          </div>
-          <label class="nv-field">চ্যানেলের নাম
-            <input type="text" id="nvChannel" value="আমার সংবাদ" maxlength="40">
-          </label>
-          <label class="nv-field">প্রধান শিরোনাম (হেডলাইন)
-            <textarea id="nvHeadline" rows="2" maxlength="140">এখানে সংবাদের শিরোনাম লিখুন</textarea>
-          </label>
-          <label class="nv-field">স্থান / প্রতিনিধির নাম
-            <input type="text" id="nvSub" value="ঢাকা • প্রতিনিধির নাম" maxlength="80">
-          </label>
-          <div class="nv-grid2">
-            <label class="nv-field">টিকারের লেবেল
-              <input type="text" id="nvTickerLabel" value="সর্বশেষ" maxlength="20">
-            </label>
-            <label class="nv-field">ব্যাজের লেখা
-              <input type="text" id="nvBadge" value="BREAKING" maxlength="20">
-            </label>
-          </div>
-          <label class="nv-field">নিচের স্ক্রলিং টিকার
-            <textarea id="nvTicker" rows="2" maxlength="400">এখানে স্ক্রলিং সংবাদ লিখুন • একাধিক খবর দিতে মাঝখানে • চিহ্ন দিন • ভিডিওর নিচে লেখাটি চলতে থাকবে</textarea>
-          </label>
-          <div class="nv-toggles" role="group" aria-label="কোন অংশ দেখাবেন">
-            <button id="nvTglLower" aria-pressed="true">শিরোনামের বার</button>
-            <button id="nvTglTicker" aria-pressed="true">স্ক্রলিং টিকার</button>
-            <button id="nvTglBadge" aria-pressed="true">BREAKING ব্যাজ</button>
-            <button id="nvTglChannel" aria-pressed="true">চ্যানেলের নাম</button>
-          </div>
-          <label class="nv-field">শিরোনামের লেখার সাইজ
-            <input type="range" id="nvHeadSize" min="34" max="64" step="1" value="46">
-          </label>
-          <div class="nv-row">
-            <span class="nv-label">রঙের থিম</span>
-            <div class="nv-swatches" id="nvThemes" role="group" aria-label="রঙের থিম">
-              <button data-theme="red" aria-pressed="true" style="--sw:#d92323" aria-label="লাল থিম"></button>
-              <button data-theme="blue" aria-pressed="false" style="--sw:#0b4ea2" aria-label="নীল থিম"></button>
-              <button data-theme="green" aria-pressed="false" style="--sw:#0e7c4f" aria-label="সবুজ থিম"></button>
-              <button data-theme="gold" aria-pressed="false" style="--sw:#b7791f" aria-label="সোনালি থিম"></button>
-              <button data-theme="purple" aria-pressed="false" style="--sw:#6c2bd9" aria-label="বেগুনি থিম"></button>
-            </div>
-          </div>
-          <label class="nv-logo-btn">
-            <input type="file" id="nvLogo" accept="image/*" hidden>
-            <span id="nvLogoLabel">🖼️ চ্যানেলের লোগো যোগ করুন (ঐচ্ছিক)</span>
-          </label>
-        </section>
-
-        <section class="nv-group">
-          <h2><span class="nv-n">৩</span> কাটছাঁট ও সাউন্ড</h2>
-          <div class="nv-trim">
-            <label class="nv-field">শুরু <span class="mono" id="nvTrimStartLabel">0:00</span>
-              <input type="range" id="nvTrimStart" min="0" max="0" step="0.1" value="0">
-            </label>
-            <label class="nv-field">শেষ <span class="mono" id="nvTrimEndLabel">0:00</span>
-              <input type="range" id="nvTrimEnd" min="0" max="0" step="0.1" value="0">
-            </label>
-          </div>
-          <div class="nv-btnrow">
-            <button class="nv-smallbtn" id="nvSetStart">⏮ বর্তমান জায়গা থেকে শুরু</button>
-            <button class="nv-smallbtn" id="nvSetEnd">বর্তমান জায়গায় শেষ ⏭</button>
-          </div>
-          <p class="nv-note" id="nvTrimNote">ভিডিও আপলোড করলে এখান থেকে অপ্রয়োজনীয় অংশ কেটে ফেলতে পারবেন।</p>
-          <div class="nv-grid2">
-            <label class="nv-field">ভলিউম
-              <input type="range" id="nvVolume" min="0" max="100" step="1" value="100">
-            </label>
-            <label class="nv-field">গতি
-              <select id="nvSpeed">
-                <option value="0.5">0.5× ধীরে</option>
-                <option value="1" selected>1× স্বাভাবিক</option>
-                <option value="1.5">1.5×</option>
-                <option value="2">2× দ্রুত</option>
-              </select>
-            </label>
-          </div>
-          <div class="nv-filters">
-            <label class="nv-field">উজ্জ্বলতা
-              <input type="range" id="nvBright" min="50" max="150" step="1" value="100">
-            </label>
-            <label class="nv-field">কনট্রাস্ট
-              <input type="range" id="nvContrast" min="50" max="150" step="1" value="100">
-            </label>
-            <label class="nv-field">রঙের ঘনত্ব
-              <input type="range" id="nvSaturate" min="0" max="200" step="1" value="100">
-            </label>
-          </div>
-          <button class="nv-smallbtn" id="nvFilterReset">কালার আগের মতো করুন</button>
-        </section>
-
-        <section class="nv-group nv-download">
-          <h2><span class="nv-n">৪</span> ডাউনলোড করুন</h2>
-          <button class="nv-export" id="nvExport">⬇️ এডিট করা ভিডিও ডাউনলোড করুন</button>
-          <button class="nv-smallbtn nv-thumb" id="nvThumb">🖼️ থাম্বনেইল ছবি (PNG) ডাউনলোড</button>
-          <p class="nv-note">ডাউনলোড বাটনে চাপ দিলে ভিডিওটি একবার চলবে আর সেই সময়েই তৈরি হবে — যেমন ১ মিনিটের ভিডিওতে প্রায় ১ মিনিট লাগবে। এই ট্যাবটি খোলা ও সামনে রাখুন। শেষ হলে নিচে ডাউনলোডের বাটন আসবে।</p>
-        </section>
-      </div>
-    </div>
-
-    <div class="nv-result" id="nvResult" hidden>
-      <h2>✅ আপনার ভিডিও তৈরি!</h2>
-      <video id="nvResultVideo" controls playsinline></video>
-      <div class="nv-result-row">
-        <a class="nv-export nv-dl" id="nvDownload" href="#" download="news-video.webm">⬇️ ভিডিওটি সেভ করুন</a>
-        <span class="nv-note" id="nvResultInfo"></span>
-      </div>
-      <p class="nv-note">এই ফাইলটি Facebook, YouTube ও Reels-এ সরাসরি আপলোড করা যাবে।</p>
-    </div>
-
-    <p class="nv-guide-link">কোন এডিটিং সফটওয়্যার শিখবেন বুঝতে পারছেন না? <a href="#finder">নিচের গাইডটি দেখুন ↓</a></p>
+  <!-- top bar -->
+  <header class="topbar">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 6 4-6 4V8Z" fill="currentColor" stroke="none"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg></span>
+    <input class="proj" id="projName" value="আমার নিউজ ভিডিও" maxlength="60" aria-label="প্রজেক্টের নাম">
+    <span class="spacer"></span>
+    <button class="topbtn" id="saveBtn">Save &amp; Exit</button>
+    <button class="topbtn primary" id="nvExport">⬇ <span class="hide-s">Publish ·</span> ডাউনলোড</button>
   </header>
 
-  <!-- FINDER -->
-  <section id="finder">
-    <div class="sec-head">
-      <h2>৩টি প্রশ্নে আপনার সফটওয়্যার</h2>
-      <p>প্রতিটি প্রশ্নে একটি করে উত্তর বেছে নিন — শেষে আপনার জন্য সবচেয়ে মানানসই সফটওয়্যারটি সাজেস্ট করা হবে।</p>
+  <div class="main">
+    <!-- icon rail -->
+    <nav class="rail" id="rail" aria-label="এডিটর টুল">
+      <button data-pane="paneTranscript" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+        Transcript</button>
+      <button data-pane="paneVideo" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+        Video</button>
+      <button data-pane="paneText" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>
+        Text</button>
+      <button data-pane="paneAudio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
+        Audio</button>
+      <button data-pane="paneImage" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>
+        Image</button>
+      <button data-pane="paneEffects" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg>
+        Blur</button>
+    </nav>
+
+    <!-- tool panel -->
+    <aside class="panel">
+      <!-- VIDEO -->
+      <section class="pane active" id="paneVideo">
+        <h2>Video</h2>
+        <p class="sub">নিজের নিউজ ভিডিও আপলোড করুন, অথবা স্টক ব্যাকগ্রাউন্ড বেছে নিন।</p>
+        <div class="tabs" id="mediaTabs" role="group" aria-label="মিডিয়া">
+          <button data-tab="stock" aria-pressed="false">Stock</button>
+          <button data-tab="uploads" aria-pressed="true">Uploads</button>
+        </div>
+        <div id="tabUploads">
+          <label class="drop" id="nvDrop">
+            <input type="file" id="nvFile" accept="video/*" hidden>
+            <b>🎬 ভিডিও বেছে নিন</b>
+            <small>অথবা ফাইল এখানে টেনে ছাড়ুন (MP4, MOV, WebM)</small>
+            <span class="fileinfo" id="nvFileInfo"></span>
+          </label>
+        </div>
+        <div id="tabStock" hidden>
+          <div class="stock-grid" id="stockGrid"></div>
+          <p class="note">ভিডিও আপলোড না করলে এই ব্যাকগ্রাউন্ডের উপরেই শিরোনাম ও টিকার দেখা যাবে।</p>
+        </div>
+
+        <span class="label">ভিডিওর সাইজ</span>
+        <div class="seg" id="nvAspect" role="group" aria-label="ভিডিওর সাইজ">
+          <button data-aspect="16:9" aria-pressed="true">16:9<span>YouTube</span></button>
+          <button data-aspect="9:16" aria-pressed="false">9:16<span>Reels</span></button>
+          <button data-aspect="1:1" aria-pressed="false">1:1<span>স্কয়ার</span></button>
+          <button data-aspect="4:5" aria-pressed="false">4:5<span>ফিড</span></button>
+        </div>
+        <span class="label">ফ্রেমে ভিডিও বসানো</span>
+        <div class="seg two" id="nvFit" role="group" aria-label="ফ্রেমে ভিডিও বসানো">
+          <button data-fit="blur" aria-pressed="true">পুরো ভিডিও<span>পাশে ব্লার</span></button>
+          <button data-fit="fill" aria-pressed="false">স্ক্রিন ভরে<span>ধার কেটে</span></button>
+        </div>
+
+        <span class="label">কাটছাঁট (Trim)</span>
+        <label class="field">শুরু <span class="mono" id="nvTrimStartLabel">0:00</span>
+          <input type="range" id="nvTrimStart" min="0" max="0" step="0.1" value="0">
+        </label>
+        <label class="field">শেষ <span class="mono" id="nvTrimEndLabel">0:00</span>
+          <input type="range" id="nvTrimEnd" min="0" max="0" step="0.1" value="0">
+        </label>
+        <div class="btnrow">
+          <button class="smallbtn" id="nvSetStart">⏮ এখান থেকে শুরু</button>
+          <button class="smallbtn" id="nvSetEnd">এখানে শেষ ⏭</button>
+        </div>
+        <p class="note" id="nvTrimNote">টাইমলাইনে ভিডিও ক্লিপের দুই ধার টেনেও কাটতে পারবেন।</p>
+      </section>
+
+      <!-- TRANSCRIPT -->
+      <section class="pane" id="paneTranscript">
+        <h2>Transcript</h2>
+        <p class="sub">সংবাদের লেখাগুলো এখানে লিখুন — প্রিভিউতে সঙ্গে সঙ্গে দেখা যাবে।</p>
+        <label class="field">প্রধান শিরোনাম (হেডলাইন)
+          <textarea id="nvHeadline" rows="3" maxlength="140">এখানে সংবাদের শিরোনাম লিখুন</textarea>
+        </label>
+        <label class="field">স্থান / প্রতিনিধির নাম
+          <input type="text" id="nvSub" value="ঢাকা • প্রতিনিধির নাম" maxlength="80">
+        </label>
+        <div class="grid2">
+          <label class="field">টিকারের লেবেল
+            <input type="text" id="nvTickerLabel" value="সর্বশেষ" maxlength="20">
+          </label>
+          <label class="field">ব্যাজের লেখা
+            <input type="text" id="nvBadge" value="BREAKING" maxlength="20">
+          </label>
+        </div>
+        <label class="field">নিচের স্ক্রলিং টিকার
+          <textarea id="nvTicker" rows="4" maxlength="400">এখানে স্ক্রলিং সংবাদ লিখুন • একাধিক খবর দিতে মাঝখানে • চিহ্ন দিন • ভিডিওর নিচে লেখাটি চলতে থাকবে</textarea>
+        </label>
+      </section>
+
+      <!-- TEXT -->
+      <section class="pane" id="paneText">
+        <h2>Text</h2>
+        <p class="sub">টেমপ্লেট, চ্যানেলের নাম আর লেখার ডিজাইন ঠিক করুন।</p>
+        <span class="label" style="margin-top:0">নিউজ টেমপ্লেট</span>
+        <div class="chips" id="nvTemplates" role="group" aria-label="নিউজ টেমপ্লেট">
+          <button data-template="breaking" aria-pressed="true">🔴 ব্রেকিং নিউজ</button>
+          <button data-template="regular" aria-pressed="false">সাধারণ সংবাদ</button>
+          <button data-template="live" aria-pressed="false">লাইভ সম্প্রচার</button>
+        </div>
+        <span class="label">চ্যানেলের নাম</span>
+        <label class="field">
+          <input type="text" id="nvChannel" value="আমার সংবাদ" maxlength="40" style="margin-top:0">
+        </label>
+        <label class="field">শিরোনামের লেখার সাইজ
+          <input type="range" id="nvHeadSize" min="34" max="64" step="1" value="46">
+        </label>
+        <span class="label">কোন অংশ দেখাবেন</span>
+        <div class="chips toggles" role="group" aria-label="কোন অংশ দেখাবেন">
+          <button id="nvTglLower" aria-pressed="true">শিরোনামের বার</button>
+          <button id="nvTglTicker" aria-pressed="true">স্ক্রলিং টিকার</button>
+          <button id="nvTglBadge" aria-pressed="true">ব্যাজ</button>
+          <button id="nvTglChannel" aria-pressed="true">চ্যানেলের নাম</button>
+        </div>
+        <span class="label">রঙের থিম</span>
+        <div class="swatches" id="nvThemes" role="group" aria-label="রঙের থিম">
+          <button data-theme="red" aria-pressed="true" style="--sw:#d92323" aria-label="লাল থিম"></button>
+          <button data-theme="blue" aria-pressed="false" style="--sw:#0b4ea2" aria-label="নীল থিম"></button>
+          <button data-theme="green" aria-pressed="false" style="--sw:#0e7c4f" aria-label="সবুজ থিম"></button>
+          <button data-theme="gold" aria-pressed="false" style="--sw:#b7791f" aria-label="সোনালি থিম"></button>
+          <button data-theme="purple" aria-pressed="false" style="--sw:#6c2bd9" aria-label="বেগুনি থিম"></button>
+        </div>
+      </section>
+
+      <!-- AUDIO -->
+      <section class="pane" id="paneAudio">
+        <h2>Audio</h2>
+        <p class="sub">ভিডিওর সাউন্ড ও গতি ঠিক করুন। ওয়েভফর্ম টাইমলাইনের A1 ট্র্যাকে দেখা যাবে।</p>
+        <label class="field">ভলিউম
+          <input type="range" id="nvVolume" min="0" max="100" step="1" value="100">
+        </label>
+        <label class="field">গতি
+          <select id="nvSpeed">
+            <option value="0.5">0.5× ধীরে</option>
+            <option value="1" selected>1× স্বাভাবিক</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2× দ্রুত</option>
+          </select>
+        </label>
+        <button class="widebtn" id="nvMute" aria-pressed="false">🔊 সাউন্ড চালু আছে — বন্ধ করতে চাপ দিন</button>
+      </section>
+
+      <!-- IMAGE -->
+      <section class="pane" id="paneImage">
+        <h2>Image</h2>
+        <p class="sub">চ্যানেলের লোগো বসান, থাম্বনেইল ছবি নামান।</p>
+        <label class="widebtn">
+          <input type="file" id="nvLogo" accept="image/*" hidden>
+          <span id="nvLogoLabel">🖼 চ্যানেলের লোগো যোগ করুন</span>
+        </label>
+        <button class="widebtn" id="nvLogoRemove" hidden>লোগো সরিয়ে ফেলুন</button>
+        <button class="widebtn" id="nvThumb2">🖼 থাম্বনেইল ছবি (PNG) ডাউনলোড</button>
+        <p class="note">লোগো বসালে চ্যানেলের নামের বদলে লোগোটি উপরের বাঁদিকে দেখা যাবে।</p>
+      </section>
+
+      <!-- EFFECTS -->
+      <section class="pane" id="paneEffects">
+        <h2>Blur / Effects</h2>
+        <p class="sub">ব্যাকগ্রাউন্ড ব্লার আর ভিডিওর রঙ-আলো ঠিক করুন।</p>
+        <label class="field">ব্যাকগ্রাউন্ড ব্লার
+          <input type="range" id="nvBlur" min="0" max="60" step="1" value="28">
+        </label>
+        <label class="field">উজ্জ্বলতা
+          <input type="range" id="nvBright" min="50" max="150" step="1" value="100">
+        </label>
+        <label class="field">কনট্রাস্ট
+          <input type="range" id="nvContrast" min="50" max="150" step="1" value="100">
+        </label>
+        <label class="field">রঙের ঘনত্ব
+          <input type="range" id="nvSaturate" min="0" max="200" step="1" value="100">
+        </label>
+        <button class="widebtn" id="nvFilterReset">কালার আগের মতো করুন</button>
+        <p class="note">খাড়া (9:16) সাইজে আড়াআড়ি ভিডিও বসালে পাশে ব্লার ব্যাকগ্রাউন্ড আসবে — Video প্যানেল থেকে বদলাতে পারবেন।</p>
+      </section>
+    </aside>
+
+    <!-- preview -->
+    <section class="stage" id="stage">
+      <div class="screen">
+        <canvas id="nvCanvas" width="1280" height="720" aria-label="ভিডিও প্রিভিউ"></canvas>
+        <video id="nvVideo" playsinline preload="metadata" hidden></video>
+        <video id="thumbVideo" playsinline preload="auto" muted hidden></video>
+      </div>
+      <div class="progress" id="nvProgress" hidden>
+        <div class="track"><i id="nvProgressBar"></i></div>
+        <span id="nvProgressText">এক্সপোর্ট হচ্ছে…</span>
+      </div>
+      <p class="status" id="nvStatus" aria-live="polite">Video প্যানেল থেকে আপনার নিউজ ভিডিও আপলোড করুন। শিরোনাম আর টিকার এখনই লিখে প্রিভিউ দেখতে পারবেন।</p>
+    </section>
+  </div>
+
+  <!-- timeline -->
+  <footer class="timeline">
+    <div class="tl-tools">
+      <button class="tbtn" id="skipBack" aria-label="৫ সেকেন্ড পেছনে">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5v14l-8-7 8-7Zm9 0v14l-8-7 8-7Z"/></svg></button>
+      <button class="tbtn play" id="nvPlay" aria-label="প্লে বা পজ করুন">
+        <svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
+      <button class="tbtn" id="skipFwd" aria-label="৫ সেকেন্ড সামনে">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 5v14l8-7-8-7ZM4 5v14l8-7-8-7Z"/></svg></button>
+      <span class="tl-time mono" id="nvTime">0:00.00 / 0:00.00</span>
+      <span class="spacer"></span>
+      <span class="zoom" aria-label="টাইমলাইন জুম">−
+        <input type="range" id="tlZoom" min="2" max="60" step="1" value="14" aria-label="টাইমলাইন জুম"> +</span>
+      <button class="tbtn" id="fsBtn" aria-label="প্রিভিউ ফুলস্ক্রিন">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
-    <div class="finder">
-      <div class="q" data-q="device">
-        <h3><span class="n">01</span>কোন ডিভাইসে এডিট করবেন?</h3>
-        <div class="opts">
-          <button class="opt" data-v="mobile" aria-pressed="false">📱 মোবাইল</button>
-          <button class="opt" data-v="pc" aria-pressed="false">🖥️ Windows PC / ল্যাপটপ</button>
-          <button class="opt" data-v="mac" aria-pressed="false">🍎 Mac</button>
+    <div class="tl-body">
+      <div class="tl-labels" aria-hidden="true"><span></span><span>T</span><span>V1</span><span>A1</span></div>
+      <div class="tl-scroll" id="tlScroll">
+        <div class="tl-inner" id="tlInner">
+          <div class="ruler" id="tlRuler"></div>
+          <div class="lane"><div class="clip text" id="tlTextClip"><span id="tlTextLabel">শিরোনাম</span></div></div>
+          <div class="lane"><div class="clip video" id="tlVideoClip">
+            <span class="strip" id="tlStrip"></span>
+            <span class="vlabel" id="tlVideoLabel">ভিডিও আপলোড করুন</span>
+            <span class="handle l" id="handleL" aria-hidden="true"></span>
+            <span class="handle r" id="handleR" aria-hidden="true"></span>
+          </div></div>
+          <div class="lane"><div class="clip audio" id="tlAudioClip">
+            <canvas id="tlWave" width="600" height="26"></canvas>
+            <span class="alabel" id="tlAudioLabel">অডিও</span>
+          </div></div>
+          <div class="playhead" id="tlPlayhead"></div>
         </div>
       </div>
-      <div class="q" data-q="budget">
-        <h3><span class="n">02</span>বাজেট কেমন?</h3>
-        <div class="opts">
-          <button class="opt" data-v="free" aria-pressed="false">সম্পূর্ণ ফ্রি</button>
-          <button class="opt" data-v="once" aria-pressed="false">একবার কিনলেই হবে</button>
-          <button class="opt" data-v="sub" aria-pressed="false">মাসিক সাবস্ক্রিপশন চলবে</button>
-        </div>
-      </div>
-      <div class="q" data-q="goal">
-        <h3><span class="n">03</span>কী ধরনের ভিডিও বানাবেন?</h3>
-        <div class="opts">
-          <button class="opt" data-v="reels" aria-pressed="false">রিলস / শর্টস / TikTok</button>
-          <button class="opt" data-v="youtube" aria-pressed="false">YouTube ভিডিও / ভ্লগ</button>
-          <button class="opt" data-v="pro" aria-pressed="false">প্রফেশনাল কাজ / ক্লায়েন্ট</button>
-        </div>
-      </div>
-      <div class="result" id="result" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <!-- SOFTWARE -->
-  <section id="software">
-    <div class="sec-head">
-      <h2>জনপ্রিয় সফটওয়্যারগুলো এক নজরে</h2>
-      <p>ফিল্টার দিয়ে নিজের প্রয়োজন অনুযায়ী ছোট করে নিন। “শেখা সহজ” আর “শক্তি” বার দেখে বুঝুন কোনটা কতটা গভীর।</p>
-    </div>
-    <div class="filters" id="filters">
-      <button class="fbtn" data-f="all" aria-pressed="true">সবগুলো</button>
-      <button class="fbtn" data-f="free" aria-pressed="false">ফ্রি</button>
-      <button class="fbtn" data-f="mobile" aria-pressed="false">মোবাইল</button>
-      <button class="fbtn" data-f="pc" aria-pressed="false">PC / Mac</button>
-      <button class="fbtn" data-f="beginner" aria-pressed="false">নতুনদের জন্য</button>
-      <button class="fbtn" data-f="pro" aria-pressed="false">প্রফেশনাল</button>
-    </div>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <!-- ROADMAP -->
-  <section id="roadmap">
-    <div class="sec-head">
-      <h2>৪ সপ্তাহে শেখার রোডম্যাপ</h2>
-      <p>যে সফটওয়্যারই বেছে নিন, শেখার ধাপগুলো প্রায় একই। প্রতিদিন ৩০–৪৫ মিনিট প্র্যাকটিসই যথেষ্ট — টিউটোরিয়াল দেখার চেয়ে নিজে কাটাছেঁড়া করাই আসল শেখা।</p>
-    </div>
-    <div class="road">
-      <article class="week">
-        <span class="wk">সপ্তাহ ১</span>
-        <h3>টাইমলাইনের বেসিক</h3>
-        <ul>
-          <li>ভিডিও ইমপোর্ট ও টাইমলাইনে সাজানো</li>
-          <li>কাট, ট্রিম, স্প্লিট — অপ্রয়োজনীয় অংশ বাদ</li>
-          <li>ক্লিপের ক্রম বদলে গল্প সাজানো</li>
-        </ul>
-        <p class="goal">🎯 লক্ষ্য: ১ মিনিটের একটি পরিষ্কার কাট ভিডিও</p>
-      </article>
-      <article class="week">
-        <span class="wk">সপ্তাহ ২</span>
-        <h3>সাউন্ড ও টেক্সট</h3>
-        <ul>
-          <li>ভয়েসের ভলিউম ঠিক করা, নয়েজ কমানো</li>
-          <li>ব্যাকগ্রাউন্ড মিউজিক বসানো ও ডাকিং</li>
-          <li>টাইটেল, সাবটাইটেল ও ক্যাপশন</li>
-        </ul>
-        <p class="goal">🎯 লক্ষ্য: ক্যাপশনসহ একটি রিল বা শর্ট</p>
-      </article>
-      <article class="week">
-        <span class="wk">সপ্তাহ ৩</span>
-        <h3>কালার ও ট্রানজিশন</h3>
-        <ul>
-          <li>ব্রাইটনেস, কনট্রাস্ট, স্যাচুরেশন ঠিক করা</li>
-          <li>সহজ কালার গ্রেডিং / LUT ব্যবহার</li>
-          <li>জুম, প্যান ও মসৃণ ট্রানজিশন</li>
-        </ul>
-        <p class="goal">🎯 লক্ষ্য: আগের ভিডিওটাই সুন্দর কালারে রি-এডিট</p>
-      </article>
-      <article class="week">
-        <span class="wk">সপ্তাহ ৪</span>
-        <h3>এক্সপোর্ট ও প্রকাশ</h3>
-        <ul>
-          <li>প্ল্যাটফর্ম অনুযায়ী সাইজ ও রেজোলিউশন</li>
-          <li>থাম্বনেইল তৈরি</li>
-          <li>আপলোড করে দর্শকের প্রতিক্রিয়া দেখা</li>
-        </ul>
-        <p class="goal">🎯 লক্ষ্য: প্রথম ভিডিও পাবলিশ করা 🚀</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- EXPORT -->
-  <section id="export">
-    <div class="sec-head">
-      <h2>এক্সপোর্ট সেটিংস চিটশিট</h2>
-      <p>ভুল সেটিংসে এক্সপোর্ট করলে ভিডিও ঝাপসা দেখায় বা কেটে যায়। প্ল্যাটফর্ম বেছে নিন, সেটিংস হুবহু বসিয়ে দিন।</p>
-    </div>
-    <div class="tabs" id="exportTabs">
-      <button class="fbtn" data-t="youtube" aria-pressed="true">YouTube</button>
-      <button class="fbtn" data-t="shorts" aria-pressed="false">Reels / Shorts / TikTok</button>
-      <button class="fbtn" data-t="facebook" aria-pressed="false">Facebook</button>
-    </div>
-    <div class="panel" id="exportPanel" aria-live="polite"></div>
-  </section>
-
-  <!-- WORKFLOW + SHORTCUTS -->
-  <section id="workflow">
-    <div class="sec-head">
-      <h2>প্রতিটি ভিডিওর ওয়ার্কফ্লো</h2>
-      <p>ভালো এডিটররা এলোমেলোভাবে কাটেন না — এই ক্রমটা মেনে চললে কাজ দ্রুত হয়, ভুলও কম হয়।</p>
-    </div>
-    <div class="cols">
-      <div class="box">
-        <h3>ধাপে ধাপে এডিট</h3>
-        <ol class="steps">
-          <li><div><b>ফুটেজ গুছিয়ে নিন</b><span>সব ক্লিপ এক ফোল্ডারে রাখুন, ভালো টেকগুলো আলাদা করুন।</span></div></li>
-          <li><div><b>রাফ কাট</b><span>শুধু গল্পের ক্রমে ক্লিপ সাজান — ইফেক্ট পরে।</span></div></li>
-          <li><div><b>ফাইন কাট</b><span>পজ, “উম্”, ভুল অংশ কেটে ছন্দ ঠিক করুন।</span></div></li>
-          <li><div><b>সাউন্ড</b><span>ভয়েস পরিষ্কার করুন, মিউজিক ভয়েসের নিচে রাখুন।</span></div></li>
-          <li><div><b>টেক্সট ও গ্রাফিক্স</b><span>টাইটেল, ক্যাপশন, লোগো — কম কিন্তু পরিষ্কার।</span></div></li>
-          <li><div><b>কালার</b><span>সব ক্লিপের রঙ একরকম করুন, তারপর গ্রেড।</span></div></li>
-          <li><div><b>এক্সপোর্ট ও যাচাই</b><span>এক্সপোর্টের পর পুরো ভিডিও একবার দেখে নিন।</span></div></li>
-        </ol>
-      </div>
-      <div class="box">
-        <h3>কাজের শর্টকাট</h3>
-        <table class="keys">
-          <tr><td>প্লে / পজ</td><td><kbd>Space</kbd></td></tr>
-          <tr><td>ক্লিপ কাটা (স্প্লিট)</td><td><kbd>C</kbd> / <kbd>Ctrl+K</kbd></td></tr>
-          <tr><td>আনডু</td><td><kbd>Ctrl+Z</kbd></td></tr>
-          <tr><td>জুম ইন / আউট (টাইমলাইন)</td><td><kbd>+</kbd> <kbd>−</kbd></td></tr>
-          <tr><td>শুরুতে / শেষে যাওয়া</td><td><kbd>Home</kbd> <kbd>End</kbd></td></tr>
-          <tr><td>এক ফ্রেম এগোনো / পেছানো</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
-          <tr><td>সেভ</td><td><kbd>Ctrl+S</kbd></td></tr>
-        </table>
-        <p style="color:var(--muted);font-size:14px;margin-top:14px">Mac-এ <kbd>Ctrl</kbd>-এর জায়গায় <kbd>⌘ Cmd</kbd> ব্যবহার করুন। সফটওয়্যারভেদে দু-একটা শর্টকাট আলাদা হতে পারে।</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq">
-    <div class="sec-head"><h2>সাধারণ প্রশ্ন</h2></div>
-    <div class="faq">
-      <details>
-        <summary>একদম নতুন — কোনটা দিয়ে শুরু করব?</summary>
-        <p>মোবাইলে হলে CapCut, PC-তে হলে CapCut ডেস্কটপ বা Filmora দিয়ে শুরু করুন। ইন্টারফেস সহজ বলে কাটাছেঁড়ার মূল ধারণাটা দ্রুত ধরা যায়। পরে দরকার হলে DaVinci Resolve-এর মতো শক্তিশালী সফটওয়্যারে যাওয়া সহজ হবে, কারণ টাইমলাইনের ধারণা সব জায়গায় একই।</p>
-      </details>
-      <details>
-        <summary>ফ্রি সফটওয়্যারে কি প্রফেশনাল কাজ হয়?</summary>
-        <p>হ্যাঁ। DaVinci Resolve-এর ফ্রি সংস্করণ দিয়েই অনেকে ক্লায়েন্টের কাজ করেন — বিশেষ করে কালার গ্রেডিংয়ে এটি সেরাদের একটি। CapCut-ও ফ্রিতে অনেক কিছু দেয়, তবে কিছু ইফেক্ট ও ফিচার পেইড।</p>
-      </details>
-      <details>
-        <summary>আমার PC দুর্বল — কোনটা চলবে?</summary>
-        <p>হালকা সফটওয়্যার হিসেবে CapCut ডেস্কটপ, Filmora বা Kdenlive ভালো চলবে। ভারী 4K ফুটেজে আটকে গেলে প্রক্সি (কম রেজোলিউশনের কপি) ব্যবহার করুন — প্রায় সব সফটওয়্যারেই এই সুবিধা আছে, এক্সপোর্টের সময় আসল কোয়ালিটিই পাবেন।</p>
-      </details>
-      <details>
-        <summary>Premiere Pro আর DaVinci Resolve-এর মধ্যে কোনটা ভালো?</summary>
-        <p>দুটোই প্রফেশনাল মানের। Premiere Pro-এর সুবিধা Adobe-র অন্য সফটওয়্যারের (After Effects, Photoshop) সঙ্গে মসৃণ সংযোগ আর প্রচুর প্লাগইন। DaVinci Resolve এগিয়ে কালার গ্রেডিংয়ে, আর এর ফ্রি সংস্করণই যথেষ্ট শক্তিশালী। বাজেট কম হলে Resolve, Adobe ইকোসিস্টেমে থাকলে Premiere।</p>
-      </details>
-      <details>
-        <summary>ভিডিও ঝাপসা আপলোড হয় কেন?</summary>
-        <p>সাধারণত এক্সপোর্টের রেজোলিউশন বা বিটরেট কম থাকলে। উপরের চিটশিট অনুযায়ী 1080p বা তার বেশি রেজোলিউশনে, পর্যাপ্ত বিটরেটে এক্সপোর্ট করুন। প্ল্যাটফর্ম নিজেও কিছুটা কমপ্রেস করে, তাই মূল ফাইল যত পরিষ্কার, ফল তত ভালো।</p>
-      </details>
-    </div>
-  </section>
-
-  <footer>
-    <div class="wrap" style="padding:0">
-      <span>🎬 Video Editing Software — শুরু করার গাইড</span>
-      <span>সেরা সফটওয়্যার সেটাই, যেটা দিয়ে আপনি নিয়মিত ভিডিও শেষ করেন।</span>
     </div>
   </footer>
-</main>
+</div>
+
+<!-- export result -->
+<div class="modal" id="nvResult" hidden role="dialog" aria-label="তৈরি ভিডিও">
+  <div class="modal-card">
+    <h2>✅ আপনার ভিডিও তৈরি!</h2>
+    <video id="nvResultVideo" controls playsinline></video>
+    <div class="modal-row">
+      <a class="dl" id="nvDownload" href="#" download="news-video.webm">⬇ ভিডিওটি সেভ করুন</a>
+      <button class="smallbtn" id="nvResultClose">এডিটরে ফিরুন</button>
+    </div>
+    <p class="note" id="nvResultInfo"></p>
+    <p class="note">এই ফাইলটি Facebook, YouTube ও Reels-এ সরাসরি আপলোড করা যাবে।</p>
+  </div>
+</div>
 
 <script>
-/* ---------- news video editor ---------- */
 (function(){
   function $(id){ return document.getElementById(id); }
   var canvas=$('nvCanvas'), ctx=canvas.getContext('2d'), video=$('nvVideo');
-  var statusEl=$('nvStatus'), playBtn=$('nvPlay'), seek=$('nvSeek'), timeEl=$('nvTime');
+  var statusEl=$('nvStatus'), playBtn=$('nvPlay'), timeEl=$('nvTime');
   var hasVideo=false, fileName='', logoImg=null, exporting=false, discardExport=false;
   var show={lower:true,ticker:true,badge:true,channel:true};
-  var fitMode='blur';
+  var fitMode='blur', bgStyle=0, peaks=null, loadToken=0;
   var THEMES={
     red:{main:'#d92323',dark:'#8f1212',soft:'#ffd9d9'},
     blue:{main:'#0b4ea2',dark:'#06315f',soft:'#cfe4ff'},
@@ -657,12 +470,25 @@
   };
   var theme=THEMES.red;
   var ASPECTS={'16:9':[1280,720],'9:16':[720,1280],'1:1':[1080,1080],'4:5':[864,1080]};
+  var STOCKS=[
+    {name:'নিউজ স্টুডিও',css:'linear-gradient(135deg,#1c2a44,#40241c)',cols:['#1c2a44','#2c1e33','#40241c']},
+    {name:'সূর্যোদয়',css:'linear-gradient(180deg,#f59e0b,#dc2626 70%,#450a0a)',cols:['#fbbf24','#f97316','#7f1d1d']},
+    {name:'শহর রাত',css:'linear-gradient(180deg,#0f172a,#1e3a8a 75%,#0ea5e9)',cols:['#020617','#1e3a8a','#0369a1']},
+    {name:'সবুজ মাঠ',css:'linear-gradient(180deg,#7dd3fc,#22c55e 75%,#14532d)',cols:['#bae6fd','#4ade80','#166534']},
+    {name:'নদী ও আকাশ',css:'linear-gradient(180deg,#38bdf8,#2563eb 70%,#172554)',cols:['#7dd3fc','#3b82f6','#1e3a8a']},
+    {name:'বেগুনি স্টেজ',css:'linear-gradient(135deg,#4c1d95,#be185d)',cols:['#2e1065','#7c3aed','#be185d']}
+  ];
 
   function setStatus(msg){ statusEl.textContent=msg; }
   function fmt(t){
     if(!isFinite(t)||t<0) t=0;
     var m=Math.floor(t/60), s=Math.floor(t%60);
     return m+':'+(s<10?'0':'')+s;
+  }
+  function fmt2(t){
+    if(!isFinite(t)||t<0) t=0;
+    var m=Math.floor(t/60), s=t-m*60;
+    return m+':'+(s<10?'0':'')+s.toFixed(2);
   }
   function rr(x,y,w,h,r){
     r=Math.min(r,w/2,h/2);
@@ -692,6 +518,39 @@
     return lines.length?lines:[''];
   }
 
+  /* ----- panels / tabs / stock ----- */
+  function openPane(id){
+    document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('active',p.id===id); });
+    $('rail').querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.pane===id?'true':'false');
+    });
+  }
+  $('rail').addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(btn) openPane(btn.dataset.pane);
+  });
+  $('mediaTabs').addEventListener('click',function(e){
+    var btn=e.target.closest('button'); if(!btn) return;
+    this.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed', b===btn?'true':'false');
+    });
+    $('tabStock').hidden = btn.dataset.tab!=='stock';
+    $('tabUploads').hidden = btn.dataset.tab!=='uploads';
+  });
+  var stockGrid=$('stockGrid');
+  STOCKS.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.className='stock'; b.setAttribute('aria-pressed', i===0?'true':'false');
+    b.innerHTML='<span class="thumb" style="background:'+s.css+'"></span><span class="lbl">'+s.name+'</span>';
+    b.addEventListener('click',function(){
+      bgStyle=i;
+      stockGrid.querySelectorAll('.stock').forEach(function(x){
+        x.setAttribute('aria-pressed', x===b?'true':'false');
+      });
+      setStatus('ব্যাকগ্রাউন্ড: '+s.name+(hasVideo?' — ভিডিও থাকলে এটি দেখা যাবে না।':''));
+    });
+    stockGrid.appendChild(b);
+  });
+
   /* ----- drawing ----- */
   function drawVideoCover(W,H,filter){
     var vw=video.videoWidth, vh=video.videoHeight; if(!vw||!vh) return;
@@ -700,25 +559,37 @@
     ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);
     ctx.restore();
   }
-  function drawPlaceholder(W,H,u){
+  function drawPlaceholder(W,H,u,now){
+    var cols=STOCKS[bgStyle].cols;
     var g=ctx.createLinearGradient(0,0,W,H);
-    g.addColorStop(0,'#1c2a44'); g.addColorStop(.6,'#2c1e33'); g.addColorStop(1,'#40241c');
+    g.addColorStop(0,cols[0]); g.addColorStop(.6,cols[1]); g.addColorStop(1,cols[2]);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=2;
-    for(var x=-H;x<W;x+=Math.round(90*u)){
-      ctx.beginPath(); ctx.moveTo(x,H); ctx.lineTo(x+H,0); ctx.stroke();
+    /* drifting light circles */
+    for(var i=0;i<5;i++){
+      var cx=W*(0.15+0.18*i)+Math.sin(now/2600+i*1.7)*30*u;
+      var cy=H*(0.25+0.13*((i*2)%3))+Math.cos(now/3100+i)*22*u;
+      var rad=(90+40*i)*u;
+      var rg=ctx.createRadialGradient(cx,cy,0,cx,cy,rad);
+      rg.addColorStop(0,'rgba(255,255,255,.20)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.fill();
+    }
+    /* skyline silhouette */
+    ctx.fillStyle='rgba(5,8,20,.55)';
+    var base=H*0.86, bw=W/14;
+    for(var k=0;k<14;k++){
+      var bh=H*(0.10+0.16*Math.abs(Math.sin(k*2.3)));
+      ctx.fillRect(k*bw+3,base-bh,bw-6,bh+H*0.14);
     }
     ctx.textAlign='center'; ctx.fillStyle='#ffffff';
     ctx.font='700 '+Math.round(54*u)+'px "Hind Siliguri",sans-serif';
     ctx.fillText('আপনার নিউজ ভিডিও',W/2,H/2-14*u);
     ctx.font='500 '+Math.round(29*u)+'px "Hind Siliguri",sans-serif';
-    ctx.fillStyle='#c7d2e8';
-    ctx.fillText('নিচ থেকে ভিডিও আপলোড করলেই এখানে দেখা যাবে',W/2,H/2+36*u);
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.fillText('Video প্যানেল থেকে ভিডিও আপলোড করলেই এখানে দেখা যাবে',W/2,H/2+36*u);
     ctx.textAlign='left';
   }
   function drawOverlays(W,H,u,now){
     var m=Math.round(34*u);
-    /* channel / logo */
     if(show.channel){
       if(logoImg){
         var lh=76*u, lw=Math.min(260*u, logoImg.naturalWidth*(lh/logoImg.naturalHeight));
@@ -736,18 +607,19 @@
         }
       }
     }
-    /* badge */
     if(show.badge){
       var badge=$('nvBadge').value.trim()||'LIVE';
       ctx.font='700 '+Math.round(30*u)+'px "Hind Siliguri",sans-serif';
-      var bw=ctx.measureText(badge).width+64*u;
-      rr(W-m-bw,m,bw,56*u,28*u); ctx.fillStyle='#d92323'; ctx.fill();
-      ctx.beginPath(); ctx.arc(W-m-bw+28*u,m+28*u,9*u,0,Math.PI*2);
-      ctx.fillStyle='#fff'; ctx.fill();
-      ctx.textBaseline='middle'; ctx.fillText(badge,W-m-bw+46*u,m+30*u);
+      var bw2=ctx.measureText(badge).width+64*u;
+      rr(W-m-bw2,m,bw2,56*u,28*u); ctx.fillStyle='#d92323'; ctx.fill();
+      var blink=0.55+0.45*Math.sin(now/280);
+      ctx.save(); ctx.globalAlpha=blink;
+      ctx.beginPath(); ctx.arc(W-m-bw2+28*u,m+28*u,9*u,0,Math.PI*2);
+      ctx.fillStyle='#fff'; ctx.fill(); ctx.restore();
+      ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+      ctx.fillText(badge,W-m-bw2+46*u,m+30*u);
       ctx.textBaseline='alphabetic';
     }
-    /* ticker */
     var tickerH=show.ticker?Math.round(56*u):0;
     if(show.ticker){
       var ty=H-tickerH;
@@ -770,7 +642,6 @@
       }
       ctx.textBaseline='alphabetic';
     }
-    /* lower third */
     if(show.lower){
       var head=$('nvHeadline').value.trim(), sub=$('nvSub').value.trim();
       if(head||sub){
@@ -786,8 +657,7 @@
           var t0=Number($('nvTrimStart').value)||0;
           p=Math.max(0,Math.min(1,(video.currentTime-t0)/0.55));
         }
-        var slide=(1-p)*-46*u;
-        ctx.save(); ctx.globalAlpha=p; ctx.translate(slide,0);
+        ctx.save(); ctx.globalAlpha=p; ctx.translate((1-p)*-46*u,0);
         rr(barX,barY,barW,barH,12*u);
         ctx.fillStyle='rgba(10,12,18,.9)'; ctx.fill();
         ctx.fillStyle=theme.main;
@@ -805,6 +675,7 @@
       }
     }
   }
+  function duration(){ return hasVideo && isFinite(video.duration) ? video.duration : 36; }
   function draw(now){
     var W=canvas.width,H=canvas.height;
     var u=Math.sqrt(W*H)/960;
@@ -815,20 +686,22 @@
       if(fitMode==='fill'){
         drawVideoCover(W,H,filter);
       } else {
-        drawVideoCover(W,H,'blur('+Math.round(28*u)+'px) brightness(55%) saturate(120%)');
+        drawVideoCover(W,H,'blur('+Math.round(Number($('nvBlur').value)*u)+'px) brightness(55%) saturate(120%)');
         var vw=video.videoWidth,vh=video.videoHeight;
         var scale=Math.min(W/vw,H/vh), w=vw*scale,h=vh*scale;
         ctx.save(); ctx.filter=filter;
         ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h); ctx.restore();
       }
     } else {
-      drawPlaceholder(W,H,u);
+      drawPlaceholder(W,H,u,now||performance.now());
     }
     drawOverlays(W,H,u,now||performance.now());
-    /* transport + trim guard */
+    /* transport + timeline playhead + trim guard */
+    var d=duration(), t=hasVideo?video.currentTime:0;
+    timeEl.textContent=fmt2(t)+' / '+fmt2(hasVideo?d:0);
+    var inner=$('tlInner');
+    $('tlPlayhead').style.left=(d>0?(t/d)*inner.clientWidth:0)+'px';
     if(hasVideo && isFinite(video.duration)){
-      if(document.activeElement!==seek) seek.value=video.currentTime;
-      timeEl.textContent=fmt(video.currentTime)+' / '+fmt(video.duration);
       var end=Number($('nvTrimEnd').value)||video.duration;
       if(exporting){
         var start=Number($('nvTrimStart').value)||0;
@@ -837,14 +710,104 @@
         $('nvProgressText').textContent='এক্সপোর্ট হচ্ছে… '+Math.round(pct)+'% — ট্যাবটি সামনে রাখুন';
         if(video.currentTime>=end-0.03) stopExport(false);
       } else if(!video.paused && video.currentTime>=end-0.03){
-        video.pause(); playBtn.textContent='▶';
+        video.pause();
         video.currentTime=Number($('nvTrimStart').value)||0;
       }
     }
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){});
+
+  /* ----- timeline ----- */
+  function trimRange(){
+    var d=duration();
+    var s=hasVideo?(Number($('nvTrimStart').value)||0):0;
+    var e=hasVideo?(Number($('nvTrimEnd').value)||d):d;
+    return [s,e];
+  }
+  function drawWave(){
+    var c=$('tlWave'), clip=$('tlAudioClip');
+    var w=Math.max(60,Math.round(clip.clientWidth)), h=26;
+    if(c.width!==w) c.width=w;
+    var g=c.getContext('2d');
+    g.clearRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.85)';
+    if(peaks && peaks.length){
+      var d=duration(), r=trimRange();
+      var n=Math.max(20,Math.floor(w/3));
+      for(var i=0;i<n;i++){
+        var t=r[0]+(r[1]-r[0])*(i/n);
+        var idx=Math.min(peaks.length-1,Math.floor(t/d*peaks.length));
+        var amp=Math.max(0.06,peaks[idx]);
+        var bh=amp*(h-4);
+        g.fillRect(i*3,(h-bh)/2,2,bh);
+      }
+    } else {
+      for(var x=0;x<w;x+=3){
+        var bh2=4+10*Math.abs(Math.sin(x*0.045));
+        g.fillRect(x,(h-bh2)/2,2,bh2);
+      }
+    }
+  }
+  function updateTimeline(){
+    var d=duration(), zoom=Number($('tlZoom').value)||14;
+    var scroll=$('tlScroll'), inner=$('tlInner');
+    var w=Math.max(scroll.clientWidth, Math.round(d*zoom));
+    inner.style.width=w+'px';
+    /* ruler */
+    var ruler=$('tlRuler'); ruler.innerHTML='';
+    var step=d>240?30:d>120?15:d>60?10:5;
+    for(var t=0;t<=d;t+=step){
+      var x=(t/d)*w;
+      var tick=document.createElement('i'); tick.style.left=x+'px'; ruler.appendChild(tick);
+      var lab=document.createElement('b'); lab.style.left=x+'px'; lab.textContent=fmt(t);
+      ruler.appendChild(lab);
+    }
+    var r=trimRange();
+    var left=(r[0]/d)*w, width=Math.max(26,((r[1]-r[0])/d)*w);
+    [['tlTextClip'],['tlVideoClip'],['tlAudioClip']].forEach(function(a){
+      var el=$(a[0]); el.style.left=left+'px'; el.style.width=width+'px';
+    });
+    $('tlTextLabel').textContent='T · '+($('nvHeadline').value.trim()||'শিরোনাম');
+    $('tlVideoLabel').textContent=hasVideo?fileName:'ভিডিও আপলোড করুন';
+    $('tlAudioLabel').textContent=hasVideo?'♪ অডিও':'অডিও';
+    drawWave();
+  }
+  $('tlZoom').addEventListener('input',updateTimeline);
+  window.addEventListener('resize',updateTimeline);
+  $('nvHeadline').addEventListener('input',updateTimeline);
+  function seekFromEvent(e){
+    if(!hasVideo) return;
+    var rect=$('tlInner').getBoundingClientRect();
+    var ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+    video.currentTime=ratio*duration();
+  }
+  $('tlRuler').addEventListener('pointerdown',seekFromEvent);
+  $('tlVideoClip').addEventListener('pointerdown',function(e){
+    if(e.target.classList.contains('handle')) return;
+    seekFromEvent(e);
+  });
+  /* trim handles drag */
+  function wireHandle(id,isStart){
+    $(id).addEventListener('pointerdown',function(e){
+      if(!hasVideo) return;
+      e.preventDefault(); e.stopPropagation();
+      var move=function(ev){
+        var rect=$('tlInner').getBoundingClientRect();
+        var t=Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width))*duration();
+        var input=isStart?$('nvTrimStart'):$('nvTrimEnd');
+        input.value=t;
+        input.dispatchEvent(new Event('input'));
+      };
+      var up=function(){
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',up);
+      };
+      window.addEventListener('pointermove',move);
+      window.addEventListener('pointerup',up);
+    });
+  }
+  wireHandle('handleL',true); wireHandle('handleR',false);
 
   /* ----- upload ----- */
   var objectUrl=null;
@@ -855,9 +818,64 @@
     }
     if(objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
-    fileName=file.name;
+    fileName=file.name; peaks=null; loadToken++;
+    $('tlStrip').innerHTML='';
     video.src=objectUrl; video.load();
     setStatus('ভিডিও লোড হচ্ছে…');
+    decodeWave(file,loadToken);
+  }
+  function decodeWave(file,token){
+    try{
+      file.arrayBuffer().then(function(buf){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC) return;
+        var ac=new AC();
+        return ac.decodeAudioData(buf).then(function(audio){
+          if(token!==loadToken) return;
+          var ch=audio.getChannelData(0), N=600, block=Math.floor(ch.length/N)||1;
+          peaks=[];
+          for(var i=0;i<N;i++){
+            var max=0;
+            for(var j=0;j<block;j+=Math.max(1,Math.floor(block/60))){
+              var v=Math.abs(ch[i*block+j]||0); if(v>max) max=v;
+            }
+            peaks.push(max);
+          }
+          updateTimeline();
+          if(ac.close) ac.close();
+        });
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function captureThumbs(token){
+    var tv=$('thumbVideo');
+    tv.src=objectUrl;
+    var strip=$('tlStrip'); strip.innerHTML='';
+    tv.onloadedmetadata=function(){
+      var d=tv.duration; if(!isFinite(d)||d<=0) return;
+      var count=14, i=0;
+      var c=document.createElement('canvas'); c.width=160; c.height=90;
+      var g=c.getContext('2d');
+      function next(){
+        if(token!==loadToken || i>=count) return;
+        tv.currentTime=((i+0.5)/count)*d;
+      }
+      tv.onseeked=function(){
+        if(token!==loadToken) return;
+        try{
+          var vw=tv.videoWidth,vh=tv.videoHeight;
+          if(vw&&vh){
+            var sc=Math.max(160/vw,90/vh);
+            g.drawImage(tv,(160-vw*sc)/2,(90-vh*sc)/2,vw*sc,vh*sc);
+            var img=document.createElement('img');
+            img.src=c.toDataURL('image/jpeg',0.6); img.alt='';
+            strip.appendChild(img);
+          }
+        }catch(e){}
+        i++; next();
+      };
+      next();
+    };
   }
   $('nvFile').addEventListener('change',function(){ loadVideo(this.files[0]); });
   var drop=$('nvDrop');
@@ -868,19 +886,28 @@
     drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('drag'); });
   });
   drop.addEventListener('drop',function(e){
-    var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    loadVideo(f);
+    loadVideo(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+  /* drag anywhere on stage */
+  var stage=$('stage');
+  stage.addEventListener('dragover',function(e){ e.preventDefault(); });
+  stage.addEventListener('drop',function(e){
+    e.preventDefault();
+    loadVideo(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
   video.addEventListener('loadedmetadata',function(){
     hasVideo=true;
     var d=video.duration||0;
-    seek.max=d; seek.value=0;
     var ts=$('nvTrimStart'), te=$('nvTrimEnd');
     ts.max=d; ts.value=0; te.max=d; te.value=d;
     updateTrimLabels();
     $('nvFileInfo').textContent='✓ '+fileName+' · '+fmt(d)+' · '+video.videoWidth+'×'+video.videoHeight;
-    setStatus('ভিডিও তৈরি। ▶ চাপ দিয়ে প্রিভিউ দেখুন, লেখা বদলান, তারপর ডাউনলোড করুন।');
-    playBtn.textContent='▶';
+    setStatus('ভিডিও তৈরি। ▶ বা Space চাপ দিয়ে প্রিভিউ দেখুন, লেখা বদলান, তারপর উপরে ডাউনলোড চাপুন।');
+    /* fit zoom */
+    var fit=Math.max(2,Math.min(60,Math.floor($('tlScroll').clientWidth/Math.max(1,d))));
+    $('tlZoom').value=fit;
+    updateTimeline();
+    captureThumbs(loadToken);
   });
   video.addEventListener('error',function(){
     if(video.src) setStatus('এই ভিডিওটি ব্রাউজারে খোলা যাচ্ছে না। MP4 (H.264) ফরম্যাটে চেষ্টা করুন।');
@@ -891,9 +918,15 @@
     img.onload=function(){
       logoImg=img;
       $('nvLogoLabel').textContent='✓ লোগো বসানো হয়েছে — বদলাতে আবার চাপ দিন';
+      $('nvLogoRemove').hidden=false;
       setStatus('লোগো বসানো হয়েছে। চ্যানেলের নামের বদলে লোগোটি দেখা যাবে।');
     };
     img.src=URL.createObjectURL(f);
+  });
+  $('nvLogoRemove').addEventListener('click',function(){
+    logoImg=null; this.hidden=true;
+    $('nvLogoLabel').textContent='🖼 চ্যানেলের লোগো যোগ করুন';
+    $('nvLogo').value='';
   });
 
   /* ----- aspect / fit / theme / templates / toggles ----- */
@@ -946,7 +979,7 @@
   });
 
   /* ----- playback ----- */
-  var audioCtx=null, gainNode=null, streamDest=null, audioTried=false;
+  var audioCtx=null, gainNode=null, streamDest=null, audioTried=false, muted=false;
   function ensureAudio(){
     if(audioCtx){ if(audioCtx.state==='suspended') audioCtx.resume(); return; }
     if(audioTried) return; audioTried=true;
@@ -970,31 +1003,52 @@
     if(gainNode) gainNode.gain.value=v;
     else video.volume=Math.max(0,Math.min(1,v));
   }
-  var muted=false;
   $('nvVolume').addEventListener('input',applyVolume);
   $('nvMute').addEventListener('click',function(){
     muted=!muted;
-    this.textContent=muted?'🔇':'🔊';
+    this.textContent=muted?'🔇 সাউন্ড বন্ধ — চালু করতে চাপ দিন':'🔊 সাউন্ড চালু আছে — বন্ধ করতে চাপ দিন';
     this.setAttribute('aria-pressed', muted?'true':'false');
     applyVolume();
   });
   $('nvSpeed').addEventListener('change',function(){
     video.playbackRate=Number(this.value)||1;
   });
-  playBtn.addEventListener('click',function(){
+  function togglePlay(){
     if(exporting) return;
-    if(!hasVideo){ setStatus('আগে একটি ভিডিও আপলোড করুন, তারপর প্লে করা যাবে।'); return; }
+    if(!hasVideo){ setStatus('আগে Video প্যানেল থেকে একটি ভিডিও আপলোড করুন।'); openPane('paneVideo'); return; }
     ensureAudio();
     if(video.paused){
       var end=Number($('nvTrimEnd').value)||video.duration;
       if(video.currentTime>=end-0.05) video.currentTime=Number($('nvTrimStart').value)||0;
       video.play();
     } else video.pause();
+  }
+  playBtn.addEventListener('click',togglePlay);
+  function setPlayIcon(playing){
+    $('playIcon').innerHTML=playing
+      ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7L8 5Z"/>';
+  }
+  video.addEventListener('play',function(){ setPlayIcon(true); });
+  video.addEventListener('pause',function(){ setPlayIcon(false); });
+  $('skipBack').addEventListener('click',function(){
+    if(hasVideo) video.currentTime=Math.max(0,video.currentTime-5);
   });
-  video.addEventListener('play',function(){ playBtn.textContent='⏸'; });
-  video.addEventListener('pause',function(){ if(!exporting) playBtn.textContent='▶'; });
-  seek.addEventListener('input',function(){
-    if(hasVideo) video.currentTime=Number(this.value)||0;
+  $('skipFwd').addEventListener('click',function(){
+    if(hasVideo) video.currentTime=Math.min(duration(),video.currentTime+5);
+  });
+  $('fsBtn').addEventListener('click',function(){
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(stage.requestFullscreen) stage.requestFullscreen();
+    }catch(e){}
+  });
+  document.addEventListener('keydown',function(e){
+    var tag=(e.target && e.target.tagName)||'';
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+    if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+    else if(e.key==='ArrowLeft' && hasVideo) video.currentTime=Math.max(0,video.currentTime-5);
+    else if(e.key==='ArrowRight' && hasVideo) video.currentTime=Math.min(duration(),video.currentTime+5);
   });
 
   /* ----- trim ----- */
@@ -1003,7 +1057,8 @@
     $('nvTrimStartLabel').textContent=fmt(s);
     $('nvTrimEndLabel').textContent=fmt(e);
     if(hasVideo) $('nvTrimNote').textContent=
-      'ডাউনলোড হবে '+fmt(s)+' থেকে '+fmt(e)+' পর্যন্ত — মোট '+fmt(Math.max(0,e-s))+' সেকেন্ডের ভিডিও।';
+      'ডাউনলোড হবে '+fmt(s)+' থেকে '+fmt(e)+' পর্যন্ত — মোট '+fmt(Math.max(0,e-s))+'। টাইমলাইনে ক্লিপের ধার টেনেও কাটতে পারবেন।';
+    updateTimeline();
   }
   $('nvTrimStart').addEventListener('input',function(){
     var e=Number($('nvTrimEnd').value)||0;
@@ -1049,14 +1104,15 @@
     if(recorder && recorder.state!=='inactive') recorder.stop();
     $('nvProgress').hidden=true;
     var btn=$('nvExport');
-    btn.disabled=false; btn.textContent='⬇️ এডিট করা ভিডিও ডাউনলোড করুন';
-    playBtn.textContent='▶';
+    btn.disabled=false;
+    btn.innerHTML='⬇ <span class="hide-s">Publish ·</span> ডাউনলোড';
+    setPlayIcon(false);
   }
   $('nvExport').addEventListener('click',function(){
     if(exporting){ stopExport(true); setStatus('এক্সপোর্ট বাতিল করা হয়েছে।'); return; }
     if(!hasVideo){
       setStatus('ডাউনলোডের আগে আপনার নিউজ ভিডিও আপলোড করুন।');
-      $('nvDrop').scrollIntoView({behavior:'smooth',block:'center'});
+      openPane('paneVideo');
       return;
     }
     if(!canvas.captureStream || !window.MediaRecorder){
@@ -1092,21 +1148,20 @@
       var blob=new Blob(chunks,{type:type});
       if(resultUrl) URL.revokeObjectURL(resultUrl);
       resultUrl=URL.createObjectURL(blob);
+      var name=($('projName').value.trim()||'news-video').replace(/[\\/:*?"<>|]/g,'-');
       var dl=$('nvDownload');
-      dl.href=resultUrl; dl.download='news-video.'+ext;
+      dl.href=resultUrl; dl.download=name+'.'+ext;
       $('nvResultVideo').src=resultUrl;
       $('nvResultInfo').textContent=ext.toUpperCase()+' ফাইল · '+(blob.size/1048576).toFixed(1)+' MB · '+canvas.width+'×'+canvas.height;
       $('nvResult').hidden=false;
-      setStatus('ভিডিও তৈরি! নিচে “ভিডিওটি সেভ করুন” বাটনে চাপ দিয়ে ডাউনলোড করুন।');
-      $('nvResult').scrollIntoView({behavior:'smooth',block:'start'});
+      setStatus('ভিডিও তৈরি! “ভিডিওটি সেভ করুন” বাটনে চাপ দিয়ে ডাউনলোড করুন।');
     };
     exporting=true;
     $('nvResult').hidden=true;
     $('nvProgress').hidden=false;
     $('nvProgressBar').style.width='0%';
-    var btn=$('nvExport');
-    btn.textContent='✕ এক্সপোর্ট বাতিল করুন';
-    setStatus('এক্সপোর্ট চলছে — ভিডিওটি শেষ পর্যন্ত চলবে। ট্যাবটি সামনে রাখুন।');
+    $('nvExport').textContent='✕ এক্সপোর্ট বাতিল';
+    setStatus('এক্সপোর্ট চলছে — ভিডিওটি শেষ পর্যন্ত চলবে (রিয়েল-টাইম)। ট্যাবটি সামনে রাখুন।');
     video.pause();
     var began=false;
     function begin(){
@@ -1129,9 +1184,10 @@
     }
   });
   video.addEventListener('ended',function(){ if(exporting) stopExport(false); });
+  $('nvResultClose').addEventListener('click',function(){ $('nvResult').hidden=true; });
 
   /* ----- thumbnail ----- */
-  $('nvThumb').addEventListener('click',function(){
+  function downloadThumb(){
     canvas.toBlob(function(blob){
       if(!blob) return;
       var a=document.createElement('a');
@@ -1141,141 +1197,34 @@
       setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
       setStatus('থাম্বনেইল ছবি ডাউনলোড হচ্ছে।');
     },'image/png');
+  }
+  $('nvThumb2').addEventListener('click',downloadThumb);
+
+  $('saveBtn').addEventListener('click',function(){
+    var data={
+      project:$('projName').value, channel:$('nvChannel').value,
+      headline:$('nvHeadline').value, sub:$('nvSub').value,
+      badge:$('nvBadge').value, tickerLabel:$('nvTickerLabel').value,
+      ticker:$('nvTicker').value, headlineSize:Number($('nvHeadSize').value),
+      canvas:[canvas.width,canvas.height], fit:fitMode, background:STOCKS[bgStyle].name,
+      trim:[Number($('nvTrimStart').value)||0,Number($('nvTrimEnd').value)||0],
+      volume:Number($('nvVolume').value), speed:$('nvSpeed').value,
+      brightness:Number($('nvBright').value), contrast:Number($('nvContrast').value),
+      saturation:Number($('nvSaturate').value), blur:Number($('nvBlur').value), show:show
+    };
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=($('projName').value.trim()||'news-video')+'-project.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+    setStatus('প্রজেক্ট সেভ হয়েছে — সেটিংস ফাইলটি ডাউনলোড হচ্ছে। ভিডিও পেতে Publish · ডাউনলোড চাপুন।');
   });
+
+  var fitZoom=Math.max(2,Math.min(60,Math.floor($('tlScroll').clientWidth/36)));
+  $('tlZoom').value=fitZoom;
+  updateTimeline();
 })();
-
-/* ---------- software data + cards ---------- */
-var SOFTWARE=[
- {name:'CapCut',maker:'ByteDance',badge:'Cc',color:'#111827',price:'free',priceLabel:'ফ্রি (কিছু ফিচার পেইড)',
-  tags:['mobile','pc','beginner'],platform:'Android · iOS · Windows · Mac · ওয়েব',
-  desc:'রিলস ও শর্টসের জন্য সবচেয়ে জনপ্রিয়। অটো ক্যাপশন, ট্রেন্ডিং টেমপ্লেট আর ইফেক্টে ভরপুর — মোবাইলেই প্রফেশনাল লুক।',
-  best:'রিলস, শর্টস, TikTok ও দ্রুত সোশ্যাল ভিডিও',easy:95,power:65},
- {name:'DaVinci Resolve',maker:'Blackmagic Design',badge:'DR',color:'#7c2d12',price:'free',priceLabel:'ফ্রি (Studio পেইড)',
-  tags:['pc','pro'],platform:'Windows · Mac · Linux',
-  desc:'হলিউড-মানের কালার গ্রেডিংয়ের জন্য বিখ্যাত। এডিট, কালার, অডিও, VFX — সব এক সফটওয়্যারে, ফ্রি সংস্করণই অসাধারণ শক্তিশালী।',
-  best:'প্রফেশনাল কাজ ও সিনেমাটিক কালার',easy:55,power:98},
- {name:'Premiere Pro',maker:'Adobe',badge:'Pr',color:'#3b2a8f',price:'paid',priceLabel:'সাবস্ক্রিপশন',
-  tags:['pc','pro'],platform:'Windows · Mac',
-  desc:'ইন্ডাস্ট্রির স্ট্যান্ডার্ড। After Effects ও Photoshop-এর সঙ্গে মসৃণ সংযোগ, অসংখ্য প্লাগইন ও টিউটোরিয়াল।',
-  best:'ক্লায়েন্টের কাজ ও Adobe ওয়ার্কফ্লো',easy:60,power:95},
- {name:'Final Cut Pro',maker:'Apple',badge:'Fc',color:'#374151',price:'paid',priceLabel:'একবার কিনুন',
-  tags:['pc','pro'],platform:'শুধু Mac',
-  desc:'Mac-এর জন্য তৈরি বলে অবিশ্বাস্য দ্রুত ও মসৃণ। ম্যাগনেটিক টাইমলাইন শিখলে এডিটের গতি অনেক বেড়ে যায়।',
-  best:'Mac ব্যবহারকারী ও দ্রুত ডেলিভারি',easy:70,power:90},
- {name:'Filmora',maker:'Wondershare',badge:'Fi',color:'#0e7c86',price:'paid',priceLabel:'সাবস্ক্রিপশন / একবার',
-  tags:['pc','mobile','beginner'],platform:'Windows · Mac · Android · iOS',
-  desc:'নতুনদের জন্য বন্ধুসুলভ ইন্টারফেস, তৈরি টাইটেল ও ইফেক্টের বড় লাইব্রেরি। YouTube ভিডিওর জন্য খুবই জনপ্রিয়।',
-  best:'নতুন YouTuber ও ভ্লগার',easy:90,power:70},
- {name:'VN Video Editor',maker:'Ubiquiti Labs',badge:'VN',color:'#1d7a4f',price:'free',priceLabel:'ফ্রি',
-  tags:['mobile','beginner'],platform:'Android · iOS · Mac',
-  desc:'ওয়াটারমার্ক ছাড়া ফ্রি মোবাইল এডিটর। মাল্টি-ট্র্যাক টাইমলাইন ও কিফ্রেম অ্যানিমেশন মোবাইলেই পাওয়া যায়।',
-  best:'ওয়াটারমার্ক ছাড়া মোবাইল এডিট',easy:85,power:60},
- {name:'iMovie',maker:'Apple',badge:'iM',color:'#6c4bd8',price:'free',priceLabel:'ফ্রি',
-  tags:['mobile','pc','beginner'],platform:'iPhone · iPad · Mac',
-  desc:'Apple ডিভাইসে আগে থেকেই থাকে। সহজ ইন্টারফেসে পারিবারিক ভিডিও, ট্রাভেল ফিল্ম ও ছোট প্রজেক্টের জন্য যথেষ্ট।',
-  best:'Apple ব্যবহারকারীর প্রথম এডিট',easy:92,power:45},
- {name:'Kdenlive',maker:'ওপেন সোর্স',badge:'Kd',color:'#b7791f',price:'free',priceLabel:'সম্পূর্ণ ফ্রি',
-  tags:['pc','beginner'],platform:'Windows · Mac · Linux',
-  desc:'সম্পূর্ণ ফ্রি ও ওপেন সোর্স, তবু মাল্টি-ট্র্যাক এডিট, ইফেক্ট ও কালার টুলে সমৃদ্ধ। দুর্বল PC-তেও ভালো চলে।',
-  best:'বাজেট ছাড়াই PC-তে সিরিয়াস এডিট',easy:65,power:75}
-];
-
-var grid=document.getElementById('grid');
-SOFTWARE.forEach(function(s){
-  var card=document.createElement('article');
-  card.className='card';
-  card.dataset.tags=s.tags.join(' ')+' '+s.price;
-  card.innerHTML=
-    '<div class="card-top"><span class="badge" style="background:'+s.color+'">'+s.badge+'</span>'+
-    '<div><h3>'+s.name+'</h3><p class="maker">'+s.maker+'</p></div></div>'+
-    '<div class="tags"><span class="tag '+(s.price==='free'?'free':'paid')+'">'+s.priceLabel+'</span>'+
-    '<span class="tag">'+s.platform+'</span></div>'+
-    '<p>'+s.desc+'</p>'+
-    '<div class="meters">'+
-      '<div class="meter"><span>শেখা সহজ</span><span class="bar"><i style="width:'+s.easy+'%"></i></span></div>'+
-      '<div class="meter"><span>শক্তি</span><span class="bar"><i style="width:'+s.power+'%"></i></span></div>'+
-    '</div>'+
-    '<p class="best">সেরা: <b>'+s.best+'</b></p>';
-  grid.appendChild(card);
-});
-
-document.getElementById('filters').addEventListener('click',function(e){
-  var btn=e.target.closest('.fbtn'); if(!btn) return;
-  this.querySelectorAll('.fbtn').forEach(function(b){ b.setAttribute('aria-pressed', b===btn ? 'true':'false'); });
-  var f=btn.dataset.f;
-  grid.querySelectorAll('.card').forEach(function(c){
-    c.hidden = f!=='all' && c.dataset.tags.split(' ').indexOf(f)===-1;
-  });
-});
-
-/* ---------- finder quiz ---------- */
-var answers={};
-var RECS={
-  'mobile-free-reels':['CapCut','রিলসের জন্য মোবাইলে CapCut-ই সেরা শুরু — অটো ক্যাপশন আর ট্রেন্ডিং টেমপ্লেট ফ্রিতেই পাবেন।','VN Video Editor (ওয়াটারমার্ক ছাড়া)'],
-  'mobile-free-youtube':['CapCut','মোবাইলে YouTube ভিডিওর জন্য CapCut যথেষ্ট শক্তিশালী — লম্বা ভিডিও, ক্যাপশন, থাম্বনেইল সবই হয়।','VN Video Editor'],
-  'mobile-free-pro':['CapCut','মোবাইলে প্রফেশনাল মানের কাজের সবচেয়ে কাছাকাছি CapCut-ই পৌঁছায়। পরে PC-তে গেলে DaVinci Resolve শিখুন।','VN Video Editor'],
-  'pc-free-reels':['CapCut Desktop','PC-তে রিলস বানালে CapCut ডেস্কটপ দ্রুত ও সহজ — মোবাইলের প্রজেক্টও সিঙ্ক হয়।','DaVinci Resolve (ফ্রি)'],
-  'pc-free-youtube':['DaVinci Resolve','ফ্রিতে YouTube-এর জন্য Resolve অসাধারণ — এডিট থেকে কালার পর্যন্ত সব এক জায়গায়, ভবিষ্যতে প্রফেশনাল কাজেও লাগবে।','CapCut Desktop (সহজ শুরু)'],
-  'pc-free-pro':['DaVinci Resolve','প্রফেশনাল কাজের জন্য ফ্রি Resolve-ই সেরা পছন্দ — ইন্ডাস্ট্রিতে ব্যবহৃত কালার টুল ফ্রিতেই পাচ্ছেন।','Kdenlive'],
-  'mac-free-reels':['CapCut','Mac-এ রিলসের জন্য CapCut দ্রুত ও সহজ, টেমপ্লেটও প্রচুর।','iMovie (আগে থেকেই ইনস্টল করা)'],
-  'mac-free-youtube':['DaVinci Resolve','Mac-এ ফ্রিতে Resolve দারুণ চলে, YouTube থেকে প্রফেশনাল — সব ধরনের কাজেই মানানসই।','iMovie (সহজ শুরু)'],
-  'mac-free-pro':['DaVinci Resolve','প্রফেশনাল কাজে ফ্রি Resolve-এর কালার গ্রেডিংয়ের ধারেকাছে কিছু নেই।','—']
-};
-function recommend(){
-  var d=answers.device,b=answers.budget,g=answers.goal;
-  if(!d||!b||!g) return null;
-  if(b==='sub' && g==='pro' && d!=='mobile')
-    return ['Premiere Pro','সাবস্ক্রিপশনে রাজি থাকলে ক্লায়েন্টের কাজে Premiere Pro ইন্ডাস্ট্রি স্ট্যান্ডার্ড — After Effects-এর সঙ্গে মিলে সবচেয়ে পূর্ণাঙ্গ ওয়ার্কফ্লো।','DaVinci Resolve Studio'];
-  if(b==='sub' && d!=='mobile')
-    return ['Premiere Pro','সাবস্ক্রিপশন চললে Premiere Pro শিখলে ভবিষ্যতে প্রফেশনাল কাজের দরজাও খুলে যায়।','Filmora (সহজ বিকল্প)'];
-  if(b==='once' && d==='mac')
-    return ['Final Cut Pro','Mac-এ একবার কিনলেই আজীবন — গতি ও মসৃণতায় Final Cut Pro-এর জুড়ি নেই।','DaVinci Resolve Studio'];
-  if(b==='once' && d==='pc')
-    return ['Filmora','একবারের কেনায় Filmora সহজ ও সম্পূর্ণ প্যাকেজ — নতুন থেকে মাঝারি স্তরের সব কাজ হয়।','DaVinci Resolve Studio'];
-  if(b!=='free' && d==='mobile')
-    return ['CapCut (Premium)','মোবাইলে CapCut-এর প্রিমিয়ামে সব ইফেক্ট ও ক্লাউড সুবিধা খুলে যায় — রিলসের জন্য সেরা।','VN Video Editor (ফ্রি)'];
-  return RECS[d+'-free-'+g];
-}
-var COLORS={'CapCut':'#111827','CapCut Desktop':'#111827','CapCut (Premium)':'#111827','DaVinci Resolve':'#7c2d12',
-  'Premiere Pro':'#3b2a8f','Final Cut Pro':'#374151','Filmora':'#0e7c86'};
-document.querySelectorAll('.q').forEach(function(q){
-  q.addEventListener('click',function(e){
-    var btn=e.target.closest('.opt'); if(!btn) return;
-    q.querySelectorAll('.opt').forEach(function(o){ o.setAttribute('aria-pressed', o===btn?'true':'false'); });
-    answers[q.dataset.q]=btn.dataset.v;
-    var rec=recommend(), box=document.getElementById('result');
-    if(!rec) return;
-    var initials=rec[0].split(' ').map(function(w){return w[0];}).slice(0,2).join('');
-    box.innerHTML='<div class="pick"><span class="badge" style="background:'+(COLORS[rec[0]]||'#374151')+'">'+initials+'</span>'+
-      '<div><h3>আপনার জন্য: '+rec[0]+'</h3><p class="why">'+rec[1]+'</p>'+
-      (rec[2]&&rec[2]!=='—' ? '<p class="alt">বিকল্প: <b>'+rec[2]+'</b></p>' : '')+
-      '</div></div>';
-    box.classList.add('show');
-  });
-});
-
-/* ---------- export presets ---------- */
-var PRESETS={
-  youtube:{title:'YouTube (আড়াআড়ি 16:9)',specs:[['রেজোলিউশন','1920 × 1080'],['ফ্রেম রেট','25 / 30 fps'],['ফরম্যাট','MP4 (H.264)'],['বিটরেট','12–16 Mbps']],
-    note:'4K-তে শুট করলে 3840 × 2160-তে এক্সপোর্ট করুন (35–45 Mbps) — YouTube তখন ভালো কোয়ালিটির কোডেক দেয়, 1080p-তেও ছবি পরিষ্কার দেখায়।'},
-  shorts:{title:'Reels / Shorts / TikTok (খাড়া 9:16)',specs:[['রেজোলিউশন','1080 × 1920'],['ফ্রেম রেট','30 fps'],['ফরম্যাট','MP4 (H.264)'],['বিটরেট','10–12 Mbps']],
-    note:'টেক্সট ও মুখ মাঝখানে রাখুন — উপরে-নিচে প্ল্যাটফর্মের বাটন ও ক্যাপশন জায়গা নেয়। ক্যাপশন ভিডিওতেই বসিয়ে দিন, বেশিরভাগ দর্শক সাউন্ড ছাড়া দেখেন।'},
-  facebook:{title:'Facebook (16:9 বা 1:1)',specs:[['রেজোলিউশন','1920 × 1080'],['ফ্রেম রেট','30 fps'],['ফরম্যাট','MP4 (H.264)'],['বিটরেট','8–12 Mbps']],
-    note:'ফিডে বেশি জায়গা পেতে 1:1 (1080 × 1080) বা 4:5 (1080 × 1350) সাইজ ভালো কাজ করে। প্রথম ৩ সেকেন্ডেই মূল আকর্ষণ দেখান।'}
-};
-function renderPreset(key){
-  var p=PRESETS[key];
-  document.getElementById('exportPanel').innerHTML=
-    '<h3 style="margin-bottom:14px">'+p.title+'</h3><div class="spec">'+
-    p.specs.map(function(s){return '<div><p class="k">'+s[0]+'</p><p class="v">'+s[1]+'</p></div>';}).join('')+
-    '</div><p class="note">💡 '+p.note+'</p>';
-}
-renderPreset('youtube');
-document.getElementById('exportTabs').addEventListener('click',function(e){
-  var btn=e.target.closest('.fbtn'); if(!btn) return;
-  this.querySelectorAll('.fbtn').forEach(function(b){ b.setAttribute('aria-pressed', b===btn?'true':'false'); });
-  renderPreset(btn.dataset.t);
-});
 </script>
 </body>
 </html>
